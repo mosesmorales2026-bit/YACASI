@@ -1,0 +1,11 @@
+{
+  "auth_validation_passed": true,
+  "curriculum_audit_passed": true,
+  "supabase_client": true,
+  "auth_provider": true,
+  "profile_repository": true,
+  "onboarding_persistence": true,
+  "sign_in_screen": true,
+  "sign_up_screen": true,
+  "profile_trigger": true
+}

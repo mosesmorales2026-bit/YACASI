@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "errorCount": 0,
+  "checkedFiles": 15,
+  "qaEntryCount": 15,
+  "criticalOpenQaCount": 10,
+  "storeAssetRecordCount": 12,
+  "betaVersion": "1.0.0-beta.1",
+  "launchDecision": "no_go",
+  "externalBetaReady": false,
+  "storeSubmissionReady": false,
+  "errors": [],
+  "generatedAt": "2026-07-29T11:16:47.631Z"
+}

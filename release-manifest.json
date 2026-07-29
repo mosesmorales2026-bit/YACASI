@@ -1,0 +1,306 @@
+{
+  "project": "YACASI",
+  "version": "1.0.0-handoff.1",
+  "task": 90,
+  "curriculum_status": "core_complete",
+  "completed_units": 10,
+  "completed_missions": 70,
+  "latest_unit": "Advanced Conversations",
+  "latest_missions": [
+    "066",
+    "067",
+    "068",
+    "069",
+    "070"
+  ],
+  "languages": [
+    "es",
+    "en"
+  ],
+  "product_phase": "final_founder_handoff_and_closeout",
+  "authentication": {
+    "provider": "supabase",
+    "persistentSessions": true,
+    "emailPassword": true,
+    "profilePersistence": true,
+    "rowLevelSecurity": true
+  },
+  "nextTask": 90,
+  "progress": {
+    "persistentMissionProgress": true,
+    "xpAggregation": true,
+    "streaks": true,
+    "achievements": true,
+    "dashboard": true
+  },
+  "subscriptions": {
+    "tiers": [
+      "free",
+      "pro",
+      "organization"
+    ],
+    "proMonthlyUsd": 14.99,
+    "proAnnualUsd": 119.99,
+    "usageLimits": true,
+    "entitlementGating": true,
+    "billingProvider": "mock-alpha"
+  },
+  "vocabulary": {
+    "masterDictionary": true,
+    "missionIndex": true,
+    "spacedRepetition": true,
+    "personalizedReviewQueue": true,
+    "dictionaryScreen": true
+  },
+  "placement": {
+    "persistentSessions": true,
+    "persistentAnswers": true,
+    "categories": 5,
+    "cefrLevels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "adaptiveStartingPath": true
+  },
+  "dailyPractice": {
+    "weaknessSignals": true,
+    "persistentPlans": true,
+    "recommendationEngine": true,
+    "activityCompletion": true,
+    "xpTracking": true
+  },
+  "conversation": {
+    "persistentSessions": true,
+    "persistentMessages": true,
+    "structuredCorrections": true,
+    "bilingualExplanations": true,
+    "persistentLearnerMemory": true,
+    "weaknessIntegration": true,
+    "subscriptionUsageGate": true,
+    "provider": "deterministic-alpha"
+  },
+  "speech": {
+    "audioRecording": true,
+    "transcriptionContract": true,
+    "pronunciationAssessment": true,
+    "metrics": [
+      "accuracy",
+      "fluency",
+      "completeness",
+      "prosody",
+      "pace"
+    ],
+    "wordLevelScoring": true,
+    "weaknessIntegration": true,
+    "conversationAdapter": true,
+    "provider": "deterministic-alpha"
+  },
+  "notifications": {
+    "localScheduling": true,
+    "pushTokenContract": true,
+    "dailyPractice": true,
+    "streakRisk": true,
+    "reviewDue": true,
+    "weeklyProgress": true,
+    "quietHours": true,
+    "bilingualCopy": true
+  },
+  "offline": {
+    "missionDownloads": true,
+    "localCache": true,
+    "offlineFirstProgress": true,
+    "syncQueue": true,
+    "retryBackoff": true,
+    "conflictResolution": true,
+    "syncReceipts": true
+  },
+  "analytics": {
+    "eventTaxonomy": true,
+    "eventValidation": true,
+    "offlineQueue": true,
+    "consentControls": true,
+    "activationFunnel": true,
+    "productHealthMetrics": true,
+    "adminDashboardFoundation": true
+  },
+  "support": {
+    "faq": true,
+    "supportTickets": true,
+    "bugReports": true,
+    "privacySafeDiagnostics": true,
+    "feedbackCapture": true,
+    "accountDeletionRequest": true,
+    "deletionCancellation": true,
+    "edgeFunctionContract": true
+  },
+  "accessibility": {
+    "designTokens": true,
+    "contrastUtilities": true,
+    "accessibleComponents": true,
+    "dynamicText": true,
+    "screenReaderSemantics": true,
+    "reducedMotion": true,
+    "highContrast": true,
+    "localizationParityAudit": true,
+    "supportedLocales": [
+      "en",
+      "es"
+    ]
+  },
+  "release": {
+    "environmentConfig": true,
+    "productionSafetyGates": true,
+    "expoConfig": true,
+    "easProfiles": true,
+    "otaUpdates": true,
+    "crashReporting": true,
+    "redaction": true,
+    "releaseGateEvaluator": true,
+    "storeMetadata": [
+      "en-US",
+      "es-US"
+    ],
+    "storeChecklist": true
+  },
+  "qa": {
+    "criticalJourneys": 13,
+    "testFixtures": true,
+    "readinessEvaluator": true,
+    "launchBlockerCatalog": true,
+    "manualTestMatrix": true,
+    "externalAlphaReady": false
+  },
+  "integration": {
+    "vendorDecisions": true,
+    "sourceRegistry": true,
+    "costModel": true,
+    "costScenarios": [
+      100,
+      1000,
+      10000
+    ],
+    "implementationPhases": 8,
+    "realtimeVoiceDeferred": true,
+    "externalAlphaReady": false
+  },
+  "businessModel": {
+    "launchTiers": [
+      "free",
+      "pro"
+    ],
+    "deferredTiers": [
+      "family",
+      "teams"
+    ],
+    "proMonthlyUsd": 9.99,
+    "proAnnualUsd": 69.99,
+    "annualTrialDays": 7,
+    "lifetimePlan": false,
+    "unitEconomics": true,
+    "pricingExperiments": true,
+    "externalAlphaReady": false
+  },
+  "adminOperations": {
+    "roles": 4,
+    "permissions": true,
+    "learnerSearch": true,
+    "supportConsole": true,
+    "entitlementReview": true,
+    "deletionReview": true,
+    "auditLogging": true,
+    "kpiDashboard": true,
+    "privilegedServerOperationsDeployed": false,
+    "externalAlphaReady": false
+  },
+  "personalization": {
+    "learnerGoals": true,
+    "learnerPreferences": true,
+    "longTermMemory": true,
+    "memoryControls": true,
+    "memoryExport": true,
+    "memoryDeletion": true,
+    "weaknessDetection": true,
+    "spacedReview": true,
+    "adaptiveDailyPlan": true,
+    "conversationSummaries": true,
+    "promptOrchestration": true,
+    "productionAiDeployed": false,
+    "externalAlphaReady": false
+  },
+  "gamification": {
+    "xp": true,
+    "levels": true,
+    "achievements": true,
+    "streaks": true,
+    "streakFreezes": true,
+    "challenges": true
+  },
+  "community": {
+    "inviteOnlyGroups": true,
+    "aliases": true,
+    "privateByDefault": true,
+    "moderationReports": true,
+    "directMessaging": false,
+    "publicProfiles": false,
+    "publicLeaderboards": false,
+    "externalAlphaReady": false
+  },
+  "reliability": {
+    "performanceBudgets": true,
+    "serviceLevelObjectives": true,
+    "errorBudgets": true,
+    "retryPolicies": true,
+    "circuitBreaker": true,
+    "offlineSyncIntegrity": true,
+    "telemetryRedaction": true,
+    "failureModes": true,
+    "loadTestPlan": true,
+    "measuredProductionMetrics": false,
+    "loadTestsExecuted": false,
+    "releaseBlocked": true,
+    "externalAlphaReady": false
+  },
+  "betaReleaseCandidate": {
+    "candidate": "RC1",
+    "storeCopy": true,
+    "storeAssetChecklist": true,
+    "easProfiles": true,
+    "finalQaMatrix": true,
+    "launchReadinessDecision": "no_go",
+    "automatedFoundationPassed": true,
+    "signedBuildsCreated": false,
+    "physicalDeviceQaComplete": false,
+    "loadTestsExecuted": false,
+    "storeSubmissionReady": false,
+    "externalBetaReady": false
+  },
+  "launchApproval": "pending",
+  "productionSignoff": {
+    "approved": false,
+    "allOwnersApproved": false
+  },
+  "disasterRecovery": {
+    "planDefined": true,
+    "validated": false,
+    "rollbackTested": false,
+    "restoreTested": false
+  },
+  "goldMaster": {
+    "packageGenerated": true,
+    "ready": false,
+    "productionApproved": false
+  },
+  "handoff": {
+    "architecturePlanningComplete": true,
+    "productionImplementationComplete": false,
+    "ownershipMatrixComplete": true,
+    "launchExecutionBoardComplete": true,
+    "projectCloseoutComplete": true,
+    "externalBetaReady": false,
+    "productionReady": false,
+    "remainingOwnershipBlockers": 9
+  },
+  "nextPhase": "production_execution"
+}

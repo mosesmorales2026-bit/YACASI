@@ -1,0 +1,32 @@
+{
+  "e2e_validation": true,
+  "critical_journey_count": 13,
+  "qa_inventory_generated": true,
+  "external_alpha_ready": false,
+  "fixtures": true,
+  "journey_catalog": true,
+  "blocker_catalog": true,
+  "test_matrix": true,
+  "launch_blocker_report": true,
+  "executed_validation_scripts": [
+    "scripts/audit-curriculum.cjs",
+    "scripts/validate-auth-foundation.cjs",
+    "scripts/validate-progress-foundation.cjs",
+    "scripts/validate-subscription-foundation.cjs",
+    "scripts/validate-vocabulary-foundation.cjs",
+    "scripts/validate-placement-foundation.cjs",
+    "scripts/validate-daily-practice-foundation.cjs",
+    "scripts/validate-conversation-foundation.cjs",
+    "scripts/validate-speech-foundation.cjs",
+    "scripts/validate-notification-foundation.cjs",
+    "scripts/validate-offline-foundation.cjs",
+    "scripts/validate-analytics-foundation.cjs",
+    "scripts/validate-support-foundation.cjs",
+    "scripts/audit-localization.cjs",
+    "scripts/validate-accessibility-foundation.cjs",
+    "scripts/validate-environment.cjs",
+    "scripts/validate-release-readiness.cjs",
+    "scripts/run-alpha-qa.cjs",
+    "scripts/validate-e2e-alpha.cjs"
+  ]
+}

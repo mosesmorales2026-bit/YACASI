@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-07-29T11:23:17.098Z",
+  "version": "1.0.0-rc.3",
+  "productionApproved": false,
+  "goldMasterReady": false,
+  "signoffsApproved": false,
+  "disasterRecoveryValidated": false,
+  "signedBuildsCreated": false,
+  "storeSubmissionReady": false,
+  "checksums": {
+    "package.json": "52e4276a03c4a73159b2c9691145b6434bf7da0d3b4b4e3afbd54ebc34e81793",
+    "release-manifest.json": "aaf5649fa6991d20a4de617f4f35bae8151cd2636218dbfef1846cc906e64e72",
+    "docs/TASK089_RC3.md": "aa22ca6f21954b7b648a39ba4782fa3a9d4bec98b4ee6cf6dd2caf4c34ba0273",
+    "docs/TASK089_GOLD_MASTER_CHECKLIST.md": "cec6b85478fa1835dbd538b896256229456e2a1639d091d13ab105e36895ab78",
+    "docs/TASK089_FINAL_PRODUCTION_SIGNOFF.md": "85f5c089ac2be426af66c7cd015e44a3d9cd0260c27ff5c7c25807fd00fd3925",
+    "docs/TASK089_DISASTER_RECOVERY_PLAN.md": "5602f3766455a95ebb1ff8084b8e87b87c3f48484369fc20d4634238c5884da0"
+  },
+  "warning": "This is an internal Gold Master preparation package, not an approved production release."
+}

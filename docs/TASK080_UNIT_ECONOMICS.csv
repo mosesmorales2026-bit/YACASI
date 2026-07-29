@@ -1,0 +1,4 @@
+name,monthlyActiveLearners,paidConversionRate,variableCostPerActiveLearner,payingSubscribers,blendedMonthlyRevenuePerSubscriber,grossMonthlyRevenue,storeFees,netRevenue,variableOperatingCost,contributionProfit,contributionMarginPercent,netArpu,estimatedLtv,ltvToCac,cacPaybackMonths,breakEvenPaidSubscribers
+Controlled Alpha,100,0.03,0.153,3,7.08,21.24,3.19,18.05,15.3,-49.5,-274.2,0.18,15.3,0.85,19.61,56.9
+Early Product-Market Fit,1000,0.05,0.153,50,7.08,353.99,53.1,300.89,153,95.64,31.8,0.3,49.3,2.74,6.09,17.7
+Growth,10000,0.07,0.158,700,7.08,4955.83,743.37,4212.45,1580,2580.2,61.3,0.42,62.68,3.48,4.79,13.9

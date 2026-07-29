@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0-alpha.16",
+  "generatedAt": "2026-07-29T11:16:46.474Z",
+  "readyForExternalAlpha": false,
+  "automatedFoundationPassed": true,
+  "journeyCount": 13,
+  "journeyIds": [
+    "J01",
+    "J02",
+    "J03",
+    "J04",
+    "J05",
+    "J06",
+    "J07",
+    "J08",
+    "J09",
+    "J10",
+    "J11",
+    "J12",
+    "J13"
+  ],
+  "openBlockerCount": 7,
+  "blockerIds": [
+    "LB-001",
+    "LB-002",
+    "LB-003",
+    "LB-004",
+    "LB-005",
+    "LB-006",
+    "LB-007"
+  ],
+  "summary": "Automated foundation checks pass, but external Alpha remains blocked by production integrations and manual device QA."
+}

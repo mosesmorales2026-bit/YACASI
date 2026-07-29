@@ -1,0 +1,11 @@
+{
+  "curriculum_audit": true,
+  "auth_validation": true,
+  "progress_validation": true,
+  "progress_repository": true,
+  "streak_engine": true,
+  "achievement_repository": true,
+  "dashboard_repository": true,
+  "dashboard_screen": true,
+  "migration": true
+}

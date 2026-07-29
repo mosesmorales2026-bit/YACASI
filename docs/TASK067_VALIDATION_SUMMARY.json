@@ -1,0 +1,12 @@
+{
+  "curriculum_audit": true,
+  "auth_validation": true,
+  "progress_validation": true,
+  "subscription_validation": true,
+  "vocabulary_validation": true,
+  "dictionary": true,
+  "review_queue": true,
+  "review_screen": true,
+  "dictionary_screen": true,
+  "migration": true
+}

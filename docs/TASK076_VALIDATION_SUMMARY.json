@@ -1,0 +1,29 @@
+{
+  "accessibility_validation": true,
+  "localization_audit": true,
+  "design_tokens": true,
+  "contrast_utilities": true,
+  "localization_service": true,
+  "accessible_text": true,
+  "accessible_button": true,
+  "accessible_field": true,
+  "settings_screen": true,
+  "migration": true,
+  "executed_validation_scripts": [
+    "scripts/audit-curriculum.cjs",
+    "scripts/validate-auth-foundation.cjs",
+    "scripts/validate-progress-foundation.cjs",
+    "scripts/validate-subscription-foundation.cjs",
+    "scripts/validate-vocabulary-foundation.cjs",
+    "scripts/validate-placement-foundation.cjs",
+    "scripts/validate-daily-practice-foundation.cjs",
+    "scripts/validate-conversation-foundation.cjs",
+    "scripts/validate-speech-foundation.cjs",
+    "scripts/validate-notification-foundation.cjs",
+    "scripts/validate-offline-foundation.cjs",
+    "scripts/validate-analytics-foundation.cjs",
+    "scripts/validate-support-foundation.cjs",
+    "scripts/audit-localization.cjs",
+    "scripts/validate-accessibility-foundation.cjs"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "curriculum": true,
+  "auth": true,
+  "progress": true,
+  "subscriptions": true,
+  "vocabulary": true,
+  "placement": true,
+  "practice": true
+}

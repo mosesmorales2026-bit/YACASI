@@ -1,0 +1,30 @@
+export const alphaLearnerFixtures = {
+  newLearner: {
+    id: "00000000-0000-4000-8000-000000000101",
+    email: "alpha-new@example.test",
+    nativeLanguage: "en",
+    learningLanguage: "es",
+    level: "beginner",
+    xp: 0,
+    currentStreak: 0,
+  },
+  activeLearner: {
+    id: "00000000-0000-4000-8000-000000000102",
+    email: "alpha-active@example.test",
+    nativeLanguage: "es",
+    learningLanguage: "en",
+    level: "intermediate",
+    xp: 850,
+    currentStreak: 6,
+  },
+  premiumLearner: {
+    id: "00000000-0000-4000-8000-000000000103",
+    email: "alpha-premium@example.test",
+    nativeLanguage: "en",
+    learningLanguage: "es",
+    level: "intermediate",
+    xp: 2200,
+    currentStreak: 21,
+    entitlement: "premium",
+  },
+};

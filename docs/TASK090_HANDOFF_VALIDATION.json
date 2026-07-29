@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "errorCount": 0,
+  "checkedFiles": 11,
+  "version": "1.0.0-handoff.1",
+  "ownershipItemCount": 10,
+  "launchActionCount": 12,
+  "remainingOwnershipBlockers": 9,
+  "inventoryCount": 644,
+  "architecturePlanningComplete": true,
+  "productionReady": false,
+  "externalBetaReady": false,
+  "errors": [],
+  "generatedAt": "2026-07-29T11:26:05.344Z"
+}

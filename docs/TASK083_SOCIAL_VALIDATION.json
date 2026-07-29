@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "errorCount": 0,
+  "checkedFiles": 15,
+  "gamificationModuleCount": 6,
+  "communitySafetyModuleCount": 3,
+  "learnerScreenCount": 3,
+  "achievementDefinitionCount": 6,
+  "directMessagingEnabled": false,
+  "publicProfilesEnabled": false,
+  "errors": [],
+  "generatedAt": "2026-07-29T11:16:47.269Z"
+}

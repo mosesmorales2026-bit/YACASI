@@ -1,0 +1,29 @@
+{
+  "project": "YACASI",
+  "release": "1.0.0-alpha.1",
+  "lockedAt": "2026-07-29",
+  "curriculum": {
+    "status": "locked",
+    "units": 10,
+    "missions": 70,
+    "languages": [
+      "en",
+      "es"
+    ],
+    "range": [
+      "001",
+      "070"
+    ]
+  },
+  "foundation": [
+    "auth-contract",
+    "subscription-entitlements",
+    "achievements",
+    "placement",
+    "daily-practice",
+    "vocabulary",
+    "spaced-repetition",
+    "progress",
+    "database-schema"
+  ]
+}

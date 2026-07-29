@@ -1,0 +1,3 @@
+import { DailyPracticeSession } from "../../domain/dailyPractice";
+export interface DailyPracticeCard { completed:number; total:number; percent:number; minutesRemaining:number; xpAvailable:number; status:DailyPracticeSession["status"]; }
+export function buildDailyPracticeCard(session:DailyPracticeSession):DailyPracticeCard { const remaining=session.activities.filter(a=>!session.completedActivityIds.includes(a.id)); return { completed:session.completedActivityIds.length,total:session.activities.length,percent:session.activities.length?Math.round(session.completedActivityIds.length/session.activities.length*100):0,minutesRemaining:remaining.reduce((s,a)=>s+a.estimatedMinutes,0),xpAvailable:remaining.reduce((s,a)=>s+a.xpReward,0),status:session.status }; }

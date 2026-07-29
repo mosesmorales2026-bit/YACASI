@@ -1,0 +1,65 @@
+{
+  "reviewedAt": "2026-07-29",
+  "currency": "USD",
+  "assumptions": {
+    "paidConversionRate": 0.05,
+    "subscriptionPrice": 9.99,
+    "conversationSessionsPerLearner": 8,
+    "inputTokensPerConversation": 6000,
+    "outputTokensPerConversation": 2000,
+    "speechMinutesPerLearner": 10
+  },
+  "unitCosts": {
+    "supabaseProMonthly": 25,
+    "expoStarterMonthly": 19,
+    "appleDeveloperAnnual": 99,
+    "textInputPerMillionTokens": 0.75,
+    "textOutputPerMillionTokens": 4.5,
+    "transcriptionPerMinute": 0.0045,
+    "revenueCatFreeMtrThreshold": 2500,
+    "revenueCatRate": 0.01
+  },
+  "exclusions": [
+    "Apple and Google store commissions",
+    "taxes",
+    "contractor or employee labor",
+    "legal work",
+    "marketing",
+    "customer support labor",
+    "SMS or transactional email overages",
+    "database, bandwidth, build, or observability overages",
+    "Google Play registration fee pending account verification"
+  ],
+  "scenarios": [
+    {
+      "monthlyActiveLearners": 100,
+      "fixedPlatformCost": 52.25,
+      "aiTextCost": 10.8,
+      "transcriptionCost": 4.5,
+      "revenueCatCost": 0,
+      "estimatedMonthlyTrackedRevenue": 49.95,
+      "totalMonthlyOperatingCost": 67.55,
+      "costPerActiveLearner": 0.6755
+    },
+    {
+      "monthlyActiveLearners": 1000,
+      "fixedPlatformCost": 52.25,
+      "aiTextCost": 108,
+      "transcriptionCost": 45,
+      "revenueCatCost": 0,
+      "estimatedMonthlyTrackedRevenue": 499.5,
+      "totalMonthlyOperatingCost": 205.25,
+      "costPerActiveLearner": 0.2052
+    },
+    {
+      "monthlyActiveLearners": 10000,
+      "fixedPlatformCost": 52.25,
+      "aiTextCost": 1080,
+      "transcriptionCost": 450,
+      "revenueCatCost": 49.95,
+      "estimatedMonthlyTrackedRevenue": 4995,
+      "totalMonthlyOperatingCost": 1632.2,
+      "costPerActiveLearner": 0.1632
+    }
+  ]
+}

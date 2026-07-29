@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "YACASI",
+    "slug": "yacasi",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "yacasi",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow YACASI to use your microphone so you can practice speaking.",
+          "recordAudioAndroid": true,
+          "enableBackgroundRecording": false
+        }
+      ]
+    ]
+  }
+}

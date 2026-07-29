@@ -1,0 +1,24 @@
+{
+  "offline_validation": true,
+  "offline_domain": true,
+  "mission_cache": true,
+  "sync_queue": true,
+  "sync_engine": true,
+  "conflict_resolver": true,
+  "offline_progress_adapter": true,
+  "offline_screen": true,
+  "migration": true,
+  "executed_validation_scripts": [
+    "scripts/audit-curriculum.cjs",
+    "scripts/validate-auth-foundation.cjs",
+    "scripts/validate-progress-foundation.cjs",
+    "scripts/validate-subscription-foundation.cjs",
+    "scripts/validate-vocabulary-foundation.cjs",
+    "scripts/validate-placement-foundation.cjs",
+    "scripts/validate-daily-practice-foundation.cjs",
+    "scripts/validate-conversation-foundation.cjs",
+    "scripts/validate-speech-foundation.cjs",
+    "scripts/validate-notification-foundation.cjs",
+    "scripts/validate-offline-foundation.cjs"
+  ]
+}

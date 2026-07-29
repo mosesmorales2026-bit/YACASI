@@ -1,0 +1,12 @@
+{
+  "curriculum_audit": true,
+  "auth_validation": true,
+  "progress_validation": true,
+  "subscription_validation": true,
+  "plans": true,
+  "usage_repository": true,
+  "access_guard": true,
+  "upgrade_screen": true,
+  "paywall_screen": true,
+  "migration": true
+}

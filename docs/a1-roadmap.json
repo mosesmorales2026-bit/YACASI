@@ -1,0 +1,63 @@
+{
+  "level": "A1",
+  "missions_per_language": 36,
+  "supported_directions": [
+    "English to Spanish",
+    "Spanish to English"
+  ],
+  "total_catalog_entries": 72,
+  "interactive_now": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "planned": [
+    5,
+    36
+  ],
+  "units": [
+    {
+      "sequence": 1,
+      "name": "First Conversations",
+      "mission_start": 1,
+      "mission_end": 6,
+      "description": "Build the minimum language needed to greet people, introduce yourself, and handle immediate needs."
+    },
+    {
+      "sequence": 2,
+      "name": "Food & Service",
+      "mission_start": 7,
+      "mission_end": 12,
+      "description": "Practice ordering, asking questions, fixing mistakes, and paying."
+    },
+    {
+      "sequence": 3,
+      "name": "Shopping & Money",
+      "mission_start": 13,
+      "mission_end": 18,
+      "description": "Find products, understand prices, choose options, and complete purchases."
+    },
+    {
+      "sequence": 4,
+      "name": "Directions & Transportation",
+      "mission_start": 19,
+      "mission_end": 24,
+      "description": "Ask where to go, understand routes, and use basic transportation."
+    },
+    {
+      "sequence": 5,
+      "name": "Daily Life & People",
+      "mission_start": 25,
+      "mission_end": 30,
+      "description": "Talk about family, routines, preferences, home, and social plans."
+    },
+    {
+      "sequence": 6,
+      "name": "Work, Appointments & Travel",
+      "mission_start": 31,
+      "mission_end": 36,
+      "description": "Use beginner language in work, scheduling, hotel, and urgent-help situations."
+    }
+  ]
+}

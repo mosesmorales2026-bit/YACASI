@@ -1,0 +1,8 @@
+{
+  "curriculum_audit": true,
+  "auth_validation": true,
+  "progress_validation": true,
+  "subscription_validation": true,
+  "vocabulary_validation": true,
+  "placement_validation": true
+}

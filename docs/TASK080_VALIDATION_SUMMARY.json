@@ -1,0 +1,48 @@
+{
+  "business_validation": true,
+  "tier_count": 4,
+  "launch_tier_count": 2,
+  "benchmark_count": 6,
+  "unit_economics_scenarios": 3,
+  "revenue_scenarios": 3,
+  "monthly_price_usd": 9.99,
+  "annual_price_usd": 69.99,
+  "lifetime_plan_enabled": false,
+  "external_alpha_ready": false,
+  "economics_csv": true,
+  "scenario_contribution_profit": {
+    "Controlled Alpha": -49.5,
+    "Early Product-Market Fit": 95.64,
+    "Growth": 2580.2
+  },
+  "revenue_net_mrr": {
+    "1,000 MAU": 300.89,
+    "10,000 MAU": 4212.45,
+    "100,000 MAU": 48142.3
+  },
+  "executed_validation_scripts": [
+    "scripts/calculate-unit-economics.cjs",
+    "scripts/calculate-revenue-forecast.cjs",
+    "scripts/audit-curriculum.cjs",
+    "scripts/validate-auth-foundation.cjs",
+    "scripts/validate-progress-foundation.cjs",
+    "scripts/validate-subscription-foundation.cjs",
+    "scripts/validate-vocabulary-foundation.cjs",
+    "scripts/validate-placement-foundation.cjs",
+    "scripts/validate-daily-practice-foundation.cjs",
+    "scripts/validate-conversation-foundation.cjs",
+    "scripts/validate-speech-foundation.cjs",
+    "scripts/validate-notification-foundation.cjs",
+    "scripts/validate-offline-foundation.cjs",
+    "scripts/validate-analytics-foundation.cjs",
+    "scripts/validate-support-foundation.cjs",
+    "scripts/audit-localization.cjs",
+    "scripts/validate-accessibility-foundation.cjs",
+    "scripts/validate-environment.cjs",
+    "scripts/validate-release-readiness.cjs",
+    "scripts/run-alpha-qa.cjs",
+    "scripts/validate-e2e-alpha.cjs",
+    "scripts/validate-production-integration-plan.cjs",
+    "scripts/validate-business-model.cjs"
+  ]
+}

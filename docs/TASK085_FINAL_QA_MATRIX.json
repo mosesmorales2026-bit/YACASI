@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-07-29T11:16:43.824Z",
+  "total": 15,
+  "passed": 3,
+  "blocked": 7,
+  "notRun": 5,
+  "failed": 0,
+  "criticalOpen": 10,
+  "externalBetaReady": false,
+  "entries": [
+    {
+      "id": "QA-001",
+      "area": "Authentication",
+      "status": "blocked",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-002",
+      "area": "Onboarding",
+      "status": "passed",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-003",
+      "area": "Curriculum",
+      "status": "passed",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-004",
+      "area": "Progress",
+      "status": "blocked",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-005",
+      "area": "Offline",
+      "status": "not_run",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-006",
+      "area": "AI Tutor",
+      "status": "blocked",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-007",
+      "area": "Speech",
+      "status": "blocked",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-008",
+      "area": "Subscriptions",
+      "status": "blocked",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-009",
+      "area": "Accessibility",
+      "status": "not_run",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-010",
+      "area": "Privacy",
+      "status": "blocked",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-011",
+      "area": "Performance",
+      "status": "not_run",
+      "priority": "high"
+    },
+    {
+      "id": "QA-012",
+      "area": "Load",
+      "status": "not_run",
+      "priority": "critical"
+    },
+    {
+      "id": "QA-013",
+      "area": "Community",
+      "status": "passed",
+      "priority": "high"
+    },
+    {
+      "id": "QA-014",
+      "area": "Admin",
+      "status": "blocked",
+      "priority": "high"
+    },
+    {
+      "id": "QA-015",
+      "area": "Store Build",
+      "status": "not_run",
+      "priority": "critical"
+    }
+  ]
+}

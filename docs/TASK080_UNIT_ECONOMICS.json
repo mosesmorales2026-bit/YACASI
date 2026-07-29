@@ -1,0 +1,78 @@
+{
+  "currency": "USD",
+  "generatedAt": "2026-07-29T10:40:01.598Z",
+  "inputs": {
+    "monthlyPrice": 9.99,
+    "annualPrice": 69.99,
+    "annualPlanShare": 0.7,
+    "storeFeeRate": 0.15,
+    "monthlyChurnRate": 0.06,
+    "fixedMonthlyCost": 52.25,
+    "customerAcquisitionCost": 18
+  },
+  "scenarios": [
+    {
+      "name": "Controlled Alpha",
+      "monthlyActiveLearners": 100,
+      "paidConversionRate": 0.03,
+      "variableCostPerActiveLearner": 0.153,
+      "payingSubscribers": 3,
+      "blendedMonthlyRevenuePerSubscriber": 7.08,
+      "grossMonthlyRevenue": 21.24,
+      "storeFees": 3.19,
+      "netRevenue": 18.05,
+      "variableOperatingCost": 15.3,
+      "contributionProfit": -49.5,
+      "contributionMarginPercent": -274.2,
+      "netArpu": 0.18,
+      "estimatedLtv": 15.3,
+      "ltvToCac": 0.85,
+      "cacPaybackMonths": 19.61,
+      "breakEvenPaidSubscribers": 56.9
+    },
+    {
+      "name": "Early Product-Market Fit",
+      "monthlyActiveLearners": 1000,
+      "paidConversionRate": 0.05,
+      "variableCostPerActiveLearner": 0.153,
+      "payingSubscribers": 50,
+      "blendedMonthlyRevenuePerSubscriber": 7.08,
+      "grossMonthlyRevenue": 353.99,
+      "storeFees": 53.1,
+      "netRevenue": 300.89,
+      "variableOperatingCost": 153,
+      "contributionProfit": 95.64,
+      "contributionMarginPercent": 31.8,
+      "netArpu": 0.3,
+      "estimatedLtv": 49.3,
+      "ltvToCac": 2.74,
+      "cacPaybackMonths": 6.09,
+      "breakEvenPaidSubscribers": 17.7
+    },
+    {
+      "name": "Growth",
+      "monthlyActiveLearners": 10000,
+      "paidConversionRate": 0.07,
+      "variableCostPerActiveLearner": 0.158,
+      "payingSubscribers": 700,
+      "blendedMonthlyRevenuePerSubscriber": 7.08,
+      "grossMonthlyRevenue": 4955.83,
+      "storeFees": 743.37,
+      "netRevenue": 4212.45,
+      "variableOperatingCost": 1580,
+      "contributionProfit": 2580.2,
+      "contributionMarginPercent": 61.3,
+      "netArpu": 0.42,
+      "estimatedLtv": 62.68,
+      "ltvToCac": 3.48,
+      "cacPaybackMonths": 4.79,
+      "breakEvenPaidSubscribers": 13.9
+    }
+  ],
+  "notes": [
+    "Store fee assumes 15%.",
+    "Annual price is recognized monthly for planning.",
+    "Model excludes taxes, refunds, payment failures, labor, legal, and marketing overhead.",
+    "LTV is a directional contribution LTV, not gross revenue LTV."
+  ]
+}

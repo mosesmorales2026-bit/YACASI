@@ -1,0 +1,18 @@
+{
+  "name": "YACASI",
+  "subtitle": "Práctica bilingüe para la vida real",
+  "shortDescription": "Practique inglés y español con misiones, conversaciones, pronunciación, vocabulario y lecciones diarias personalizadas.",
+  "fullDescription": "YACASI ayuda a estudiantes de inglés y español a desarrollar destrezas prácticas mediante misiones estructuradas, práctica diaria personalizada, repaso de vocabulario, conversaciones con inteligencia artificial y comentarios de pronunciación. Los estudiantes pueden descargar misiones, seguir su progreso, proteger su racha y ajustar la accesibilidad y privacidad.",
+  "keywords": [
+    "aprender idiomas",
+    "inglés",
+    "español",
+    "bilingüe",
+    "pronunciación",
+    "conversación",
+    "vocabulario"
+  ],
+  "privacyPolicyUrl": "https://example.com/privacy",
+  "termsUrl": "https://example.com/terms",
+  "supportUrl": "https://example.com/support"
+}

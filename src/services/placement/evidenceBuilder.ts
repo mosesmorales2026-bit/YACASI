@@ -1,0 +1,4 @@
+import { PlacementAnswer } from "../../domain/placement";import { PlacementEvidence } from "./placementEngine";
+const categories:(keyof PlacementEvidence)[]=["comprehension","grammar","vocabulary","fluency","taskCompletion"];
+export function buildPlacementEvidence(a:PlacementAnswer[]):PlacementEvidence{const e:any={comprehension:0,grammar:0,vocabulary:0,fluency:0,taskCompletion:0};for(const c of categories){const m=a.filter(x=>x.category===c),p=m.reduce((s,x)=>s+x.maxScore,0);e[c]=p?Math.round(m.reduce((s,x)=>s+x.rawScore,0)/p*100):0;}return e;}
+export function scoreOpenResponse(t:string,s:string[]):number{const n=t.trim().toLowerCase();if(!n)return 0;const m=s.filter(x=>n.includes(x.toLowerCase())).length;return Math.min(100,Math.min(80,Math.round(m/Math.max(1,s.length)*80))+(n.split(/\s+/).length>=8?20:10));}

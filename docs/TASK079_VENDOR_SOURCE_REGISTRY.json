@@ -1,0 +1,48 @@
+{
+  "reviewedAt": "2026-07-29",
+  "currency": "USD",
+  "sources": [
+    {
+      "vendor": "OpenAI",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "facts": [
+        "gpt-5.4-mini standard short-context pricing: $0.75 per 1M input tokens and $4.50 per 1M output tokens",
+        "gpt-transcribe estimated cost: $0.0045 per minute",
+        "gpt-realtime-2.1-mini audio pricing: $10 per 1M input tokens and $20 per 1M output tokens"
+      ]
+    },
+    {
+      "vendor": "Supabase",
+      "url": "https://supabase.com/pricing",
+      "facts": [
+        "Pro starts at $25 per month",
+        "Includes 100,000 monthly active users and daily backups with seven-day retention"
+      ]
+    },
+    {
+      "vendor": "RevenueCat",
+      "url": "https://www.revenuecat.com/pricing",
+      "facts": [
+        "No charge through $2,500 in monthly tracked revenue",
+        "1% of tracked revenue once the threshold is reached"
+      ]
+    },
+    {
+      "vendor": "Expo",
+      "url": "https://expo.dev/pricing",
+      "facts": [
+        "Starter costs $19 per month plus usage",
+        "Starter includes $45 build credit and updates for 3,000 MAUs",
+        "Production costs $199 per month plus usage"
+      ]
+    },
+    {
+      "vendor": "Apple",
+      "url": "https://developer.apple.com/support/compare-memberships/",
+      "facts": [
+        "Apple Developer Program membership costs $99 per year"
+      ]
+    }
+  ],
+  "warning": "Vendor prices and limits can change. Recheck before signing contracts or releasing production builds."
+}

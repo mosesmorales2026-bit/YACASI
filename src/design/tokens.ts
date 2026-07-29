@@ -1,0 +1,42 @@
+export const designTokens = {
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+    xxl: 32,
+  },
+  radius: {
+    sm: 8,
+    md: 12,
+    lg: 16,
+    pill: 999,
+  },
+  typography: {
+    caption: 13,
+    body: 16,
+    bodyLarge: 18,
+    title: 24,
+    display: 32,
+  },
+  colors: {
+    background: "#FFFFFF",
+    surface: "#F5F7FA",
+    textPrimary: "#111111",
+    textSecondary: "#4A4A4A",
+    border: "#767676",
+    primary: "#123B66",
+    primaryText: "#FFFFFF",
+    danger: "#8B1E1E",
+    dangerText: "#FFFFFF",
+    success: "#176B3A",
+    successText: "#FFFFFF",
+    focus: "#005FCC",
+    disabled: "#D9D9D9",
+    disabledText: "#666666",
+  },
+  touchTarget: {
+    minimum: 44,
+  },
+} as const;

@@ -1,0 +1,11 @@
+id,workstream,responsible,accountable,status
+OWN-001,Production infrastructure,Engineering Lead,Founder,Blocked
+OWN-002,Signed mobile builds,Mobile Engineering,Founder,Blocked
+OWN-003,Final QA,QA Lead,Founder,Blocked
+OWN-004,Subscriptions,Engineering Lead,Founder,Blocked
+OWN-005,AI and speech,Engineering Lead,Founder,Blocked
+OWN-006,Privacy and legal,Legal/Product,Founder,Blocked
+OWN-007,Store submission,Product/Design,Founder,Blocked
+OWN-008,Live operations,Operations Lead,Founder,Blocked
+OWN-009,Disaster recovery,Engineering/Operations,Founder,Blocked
+OWN-010,Launch decision,Founder,Founder,Owned

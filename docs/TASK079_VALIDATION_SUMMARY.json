@@ -1,0 +1,40 @@
+{
+  "integration_validation": true,
+  "vendor_source_count": 5,
+  "cost_scenario_count": 3,
+  "vendor_decisions": true,
+  "cost_model": true,
+  "implementation_sequence": true,
+  "cost_controls": true,
+  "cost_csv": true,
+  "realtime_voice_deferred": true,
+  "external_alpha_ready": false,
+  "scenario_totals": {
+    "100": 67.55,
+    "1000": 205.25,
+    "10000": 1632.2
+  },
+  "executed_validation_scripts": [
+    "scripts/calculate-production-costs.cjs",
+    "scripts/audit-curriculum.cjs",
+    "scripts/validate-auth-foundation.cjs",
+    "scripts/validate-progress-foundation.cjs",
+    "scripts/validate-subscription-foundation.cjs",
+    "scripts/validate-vocabulary-foundation.cjs",
+    "scripts/validate-placement-foundation.cjs",
+    "scripts/validate-daily-practice-foundation.cjs",
+    "scripts/validate-conversation-foundation.cjs",
+    "scripts/validate-speech-foundation.cjs",
+    "scripts/validate-notification-foundation.cjs",
+    "scripts/validate-offline-foundation.cjs",
+    "scripts/validate-analytics-foundation.cjs",
+    "scripts/validate-support-foundation.cjs",
+    "scripts/audit-localization.cjs",
+    "scripts/validate-accessibility-foundation.cjs",
+    "scripts/validate-environment.cjs",
+    "scripts/validate-release-readiness.cjs",
+    "scripts/run-alpha-qa.cjs",
+    "scripts/validate-e2e-alpha.cjs",
+    "scripts/validate-production-integration-plan.cjs"
+  ]
+}

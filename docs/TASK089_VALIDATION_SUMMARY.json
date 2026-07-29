@@ -1,0 +1,9 @@
+{
+  "rc3_validation": true,
+  "checked_files": 8,
+  "version": "1.0.0-rc.3",
+  "production_approved": false,
+  "gold_master_ready": false,
+  "disaster_recovery_validated": false,
+  "checksum_count": 6
+}

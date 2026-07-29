@@ -1,0 +1,26 @@
+{
+  "support_validation": true,
+  "support_domain": true,
+  "diagnostic_context": true,
+  "support_repository": true,
+  "support_center": true,
+  "feedback_screen": true,
+  "deletion_screen": true,
+  "deletion_function": true,
+  "migration": true,
+  "executed_validation_scripts": [
+    "scripts/audit-curriculum.cjs",
+    "scripts/validate-auth-foundation.cjs",
+    "scripts/validate-progress-foundation.cjs",
+    "scripts/validate-subscription-foundation.cjs",
+    "scripts/validate-vocabulary-foundation.cjs",
+    "scripts/validate-placement-foundation.cjs",
+    "scripts/validate-daily-practice-foundation.cjs",
+    "scripts/validate-conversation-foundation.cjs",
+    "scripts/validate-speech-foundation.cjs",
+    "scripts/validate-notification-foundation.cjs",
+    "scripts/validate-offline-foundation.cjs",
+    "scripts/validate-analytics-foundation.cjs",
+    "scripts/validate-support-foundation.cjs"
+  ]
+}

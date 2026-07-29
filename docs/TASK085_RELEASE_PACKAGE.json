@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-07-29T11:16:43.980Z",
+  "version": "1.0.0-beta.1",
+  "candidate": "Beta RC1",
+  "automatedFoundationPassed": true,
+  "externalBetaReady": false,
+  "launchDecision": "no_go",
+  "storeSubmissionReady": false,
+  "signedBuildsCreated": false,
+  "physicalDeviceQaComplete": false,
+  "loadTestsExecuted": false,
+  "productionProvidersDeployed": false,
+  "privacyPolicyUrlDeployed": false,
+  "supportUrlDeployed": false,
+  "includedArtifacts": [
+    "Apple App Store copy",
+    "Google Play Store copy",
+    "Store asset checklist",
+    "Final QA matrix",
+    "Release notes",
+    "Launch readiness decision",
+    "EAS build profiles"
+  ],
+  "warning": "This release candidate is prepared for internal review only and is not approved for external beta or store submission."
+}

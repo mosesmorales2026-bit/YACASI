@@ -1,0 +1,25 @@
+{
+  "analytics_validation": true,
+  "analytics_domain": true,
+  "event_taxonomy": true,
+  "analytics_client": true,
+  "funnel_calculator": true,
+  "product_health": true,
+  "privacy_screen": true,
+  "admin_dashboard": true,
+  "migration": true,
+  "executed_validation_scripts": [
+    "scripts/audit-curriculum.cjs",
+    "scripts/validate-auth-foundation.cjs",
+    "scripts/validate-progress-foundation.cjs",
+    "scripts/validate-subscription-foundation.cjs",
+    "scripts/validate-vocabulary-foundation.cjs",
+    "scripts/validate-placement-foundation.cjs",
+    "scripts/validate-daily-practice-foundation.cjs",
+    "scripts/validate-conversation-foundation.cjs",
+    "scripts/validate-speech-foundation.cjs",
+    "scripts/validate-notification-foundation.cjs",
+    "scripts/validate-offline-foundation.cjs",
+    "scripts/validate-analytics-foundation.cjs"
+  ]
+}
