@@ -48,11 +48,13 @@ export default function NotificationSettingsScreen() {
     );
   }
 
+  const currentPreferences = preferences;
+
   async function update(
-    patch: Partial<typeof preferences>
+    patch: Partial<Omit<typeof currentPreferences, "learnerId">>
   ) {
     await save({
-      ...preferences,
+      ...currentPreferences,
       ...patch,
     });
   }

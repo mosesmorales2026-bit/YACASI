@@ -1,12 +1,6 @@
 export type SupportedLearningLanguage = "en" | "es";
 
-export type ScenarioSpeaker =
-  | "guide"
-  | "friend"
-  | "staff"
-  | "cashier"
-  | "coworker"
-  | "local";
+export type ScenarioSpeaker = string;
 
 export type MatchRule =
   | {

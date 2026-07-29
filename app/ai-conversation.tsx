@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { router } from "expo-router";
-import { useAiConversation } from "../../src/hooks/useAiConversation";
+import { useAiConversation } from "../src/hooks/useAiConversation";
 
 export default function AiConversationScreen() {
   const {

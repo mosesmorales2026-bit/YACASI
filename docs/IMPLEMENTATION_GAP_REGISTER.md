@@ -12,41 +12,45 @@ Companion to `docs/TECHNICAL_AUDIT.md`. Every feature/domain surveyed, classifie
 
 ## A. Platform / Build Foundation
 
+**Updated after Phase 0 stabilization — see `docs/PHASE0_STABILIZATION_REPORT.md` for full evidence.**
+
 | Item | Category | Evidence | Work to close gap |
 |---|---|---|---|
-| Dependency resolution (`npm install`) | Partially Implemented | `ERESOLVE` conflict: `expo-constants` pinned `~17.0.3`, `expo-router@6` requires `^18.0.13` | Bump `expo-constants` to a compatible version; remove reliance on `--legacy-peer-deps` |
-| Expo Router runtime deps | Missing | `expo-linking`, `react-native-screens` absent from `package.json`; Metro fails to resolve `expo-linking` on entry | Add `expo-linking`, `react-native-screens`, and verify `react-native-gesture-handler`/`react-native-reanimated` if any screen ends up needing them |
-| TypeScript compilation | Missing (currently broken) | `tsc --noEmit` fails: `app/placement/index.tsx(2,1601): error TS1005: '}' expected.` | Fix the missing closing brace; then re-run `tsc --noEmit` clean before trusting any other claim in this register |
-| Metro bundling | Missing (currently broken) | `expo export --platform ios` fails on unresolved `expo-linking` | Resolves once dependency gap above is fixed; re-verify by actually completing an export |
-| App launch (cold start) | Missing (currently broken) | Compounds the above three; first `useAuth()` call would crash regardless | Fix build chain, then mount `AppProviders` (see below), then manually verify a cold start on iOS/Android/web |
-| Root provider mounting | Missing (currently broken) | `app/_layout.tsx` renders only `<Stack>`, never `<AppProviders>` | Wrap `<Stack>` in `<AppProviders>` per `docs/AUTH_INTEGRATION_GUIDE.md`'s own instructions, which were apparently never applied |
-| Tab navigation UI | Missing | No `app/(tabs)/_layout.tsx`; no `Tabs` component anywhere in `app/` | Add a `Tabs` layout for the `(tabs)` group, or restructure those 3 orphaned screens into reachable routes if tabs aren't wanted |
-| CI/CD pipeline | Missing | No `.github/workflows`, no CI config of any kind found | Add at minimum: install, `tsc --noEmit`, lint, and a real test run on every PR |
-| Automated test suite | Missing | No Jest/Vitest/Detox/testing-library in `package.json`; `scripts/validate-*.cjs` only check file existence + string `.includes()` | Introduce a real test framework and write actual unit/integration tests for the data-access layer at minimum |
-| `.gitignore` | Was Missing (fixed during this audit) | Repo had no `.gitignore`; `node_modules` would be committed on a naive `git add -A` | Already added on the audit branch; carry forward |
-| Dependency lockfile | Missing | No `package-lock.json` or `yarn.lock` was committed | Commit a lockfile once the dependency conflicts above are resolved cleanly (without `--legacy-peer-deps`) |
+| Dependency resolution (`npm install`) | **Production Ready (Phase 0)** | Root cause was Expo's SDK-55 versioning switch, not just one pin; every Expo-managed dependency reconciled to its SDK-55-aligned version, plus an explicit `react-dom` pin to resolve a transitive conflict from `expo-router`'s `vaul` dependency. `npm install` now succeeds with no flags, verified across 3 consecutive clean runs. | Done |
+| Expo Router runtime deps | **Production Ready (Phase 0)** | `expo-linking`, `react-native-screens`, `react-native-web` added; Metro resolves the entry point cleanly on all 3 platforms | Done |
+| TypeScript compilation | **Production Ready (Phase 0)** | `tsc --noEmit` returns 0 errors. With a correct dependency tree this surfaced 190 real errors (the audit's original "1 error" was an artifact of the broken install masking type resolution) — all fixed; see the stabilization report for the full breakdown | Done |
+| Metro bundling / `expo export` | **Production Ready (Phase 0)** | `expo export` (no platform flag, all 3 platforms) succeeds: web 1080 modules, iOS 1365 modules, Android 1390 modules, 0 warnings | Done |
+| App launch (cold start) | **Production Ready (Phase 0), web verified only** | Welcome screen, sign-in, dashboard/tabs, placement, relocated AI-conversation screen, and missions hub all render with 0 page errors in headless Chromium against the exported web bundle. iOS/Android bundling succeeds but on-device rendering was **not verified** — no simulator/device exists in the environment this pass ran in | Verify on a real iOS/Android simulator or device before Phase 1 |
+| Root provider mounting | **Production Ready (Phase 0)** | `app/_layout.tsx` now wraps `<Stack>` in `<AppProviders>`; `AppProviders` also now mounts `AccessibilityProvider` (previously missing entirely, same bug class, found during this pass) | Done |
+| Tab navigation UI | **Production Ready (Phase 0)** | `app/(tabs)/_layout.tsx` added; verified interactively — Home/Dictionary/Practice/Review all render and switch correctly | Done |
+| CI/CD pipeline | Missing | No `.github/workflows`, no CI config of any kind found | Add at minimum: install, `tsc --noEmit`, lint, and a real test run on every PR — explicitly out of Phase 0 scope |
+| Automated test suite | Missing | No Jest/Vitest/Detox/testing-library in `package.json`; `scripts/validate-*.cjs` only check file existence + string `.includes()` | Introduce a real test framework and write actual unit/integration tests for the data-access layer at minimum — explicitly out of Phase 0 scope |
+| `.gitignore` | Production Ready | Added during the technical audit; `package-lock.json` un-excluded during Phase 0 now that it resolves cleanly without `--legacy-peer-deps` | Done |
+| Dependency lockfile | **Production Ready (Phase 0)** | `package-lock.json` generated fresh from a clean install and committed | Done |
+| `npm audit` transitive vulnerabilities | Partially Implemented | 25 pre-existing advisories (7 moderate, 18 high, 0 critical) in the broader toolchain dependency tree, not introduced by Phase 0 | Dedicated look in Phase 1; `npm audit fix --force` risks breaking the SDK-55 alignment just achieved, so do not run it casually |
+| `missionUnits` grouping coverage | Partially Implemented | Only 6 of ~14 declared `MissionUnit` values have a group entry in `src/data/missions/catalog.ts`'s `missionUnits` array (covers missions 001–036 only); missions in later units have no header to render under in the Missions screen | Author the missing unit descriptions/ranges — this is curriculum/content work, out of Phase 0 scope; found while fixing a related type error (`"Banking & Money"` vs. the declared `"Banking"` unit) |
 
 ## B. Navigation & Routing
 
 | Item | Category | Evidence | Work to close gap |
 |---|---|---|---|
 | File-based routing (expo-router) | Production Ready | 57 real route files, mostly correctly structured | — |
-| `(tabs)` group screens (`dictionary`, `practice`, `review`) | Partially Implemented | Real, functional screens; unreachable because no tab bar and nothing pushes to their individual routes | Add tab layout and/or explicit entry points |
-| `/conversation` route | Missing (unshippable as-is) | Two files (`conversation.tsx`, `conversation/index.tsx`) resolve to the same path; both are substantial, different implementations | Pick one, delete or relocate the other, reconcile which conversation engine (deterministic vs. AI) it should use |
-| `/placement` route | Missing (unshippable as-is) | Two files (`placement.tsx`, `placement/index.tsx`) resolve to the same path; the real one has the fatal syntax error | Fix the syntax error in `placement/index.tsx`, delete the placeholder `placement.tsx` |
-| Dashboard "Continue learning" CTA | Missing | `app/(tabs)/index.tsx` pushes to `/mission/${sequence}`, no such route exists | Point it at the real flow used by `missions.tsx` (`/scenario-mission`, `/cafe`, etc.) or build the missing dynamic route |
-| Release-readiness reporting | Partially Implemented (duplicated) | `admin/release-readiness.tsx` (real) and `release/readiness.tsx` (hardcoded `"NO-GO"`) both exist and can disagree | Delete the hardcoded screen or make it consume the same real evaluator |
-| Admin route access control | Missing | No role/permission check anywhere in `app/admin/*` | Add an authenticated-admin route guard before this is reachable in any real build |
-| Sign-in link on welcome screen | Missing | `app/index.tsx`: `onPress={() => {}}` | Wire to `router.push("/auth/sign-in")` |
-| "Export/delete tutor memory" buttons | Missing | `app/personalization/memory.tsx`: no `onPress` handlers at all | Implement or remove |
-| Social feature toggles/buttons | Missing | `app/social/accountability.tsx`, `app/social/challenges.tsx`: no-op switches, unhandled buttons | Implement or remove until backing feature exists |
+| `(tabs)` group screens (`dictionary`, `practice`, `review`) | **Production Ready (Phase 0)** | `app/(tabs)/_layout.tsx` added; verified interactively, all four tabs render and switch correctly | Done |
+| `/conversation` route | **Production Ready (Phase 0)** | Conflict resolved: `app/conversation.tsx` kept as `/conversation` (technical evidence — `app/cafe.tsx`'s real Mission-001 hand-off matches its param signature exactly, the other screen took no params at all); the generic AI-conversation screen relocated to `app/ai-conversation.tsx`, not deleted | Done for the conflict; still Placeholder underneath per §E (AI conversation logic is deterministic, not real AI) — that's Phase 2+ scope |
+| `/placement` route | **Production Ready (Phase 0)** | Syntax error fixed in `placement/index.tsx`; placeholder `placement.tsx` deleted | Done |
+| Dashboard "Continue learning" CTA | **Production Ready (Phase 0)** | Now routes to `/missions`, the real hub that already contains the correct per-mission-type dispatch logic, instead of a route that never existed | Done |
+| Release-readiness reporting | Partially Implemented (duplicated) | `admin/release-readiness.tsx` (real) and `release/readiness.tsx` (hardcoded `"NO-GO"`) both exist and can disagree | Delete the hardcoded screen or make it consume the same real evaluator — out of Phase 0 scope |
+| Admin route access control | Missing | No role/permission check anywhere in `app/admin/*` | Add an authenticated-admin route guard before this is reachable in any real build — out of Phase 0 scope |
+| Sign-in link on welcome screen | **Production Ready (Phase 0)** | `app/index.tsx` now routes to `/auth/sign-in`; verified the real sign-in form renders | Done |
+| "Export/delete tutor memory" buttons | Missing | `app/personalization/memory.tsx`: no `onPress` handlers at all | Implement or remove — out of Phase 0 scope |
+| Social feature toggles/buttons | Missing | `app/social/accountability.tsx`, `app/social/challenges.tsx`: no-op switches, unhandled buttons | Implement or remove until backing feature exists — out of Phase 0 scope |
 
 ## C. Authentication
 
 | Item | Category | Evidence | Work to close gap |
 |---|---|---|---|
-| Supabase Auth integration | Partially Implemented | `AuthProvider.tsx` is correct, but never mounted at root — non-functional as shipped | Mount `AppProviders` at root (single-line fix, high leverage) |
-| Sign-in / sign-up screens | Production Ready (once provider is mounted) | Real forms, real Supabase calls, validation, error handling | — |
+| Supabase Auth integration | **Production Ready (Phase 0)** | `AppProviders` (wrapping `AuthProvider` and `AccessibilityProvider`) now mounted at root; verified `useAuth()`-dependent screens (dashboard, settings) no longer crash | Done |
+| Sign-in / sign-up screens | Production Ready | Real forms, real Supabase calls, validation, error handling; verified rendering post-fix | — |
 | Orphaned duplicate auth service | Missing (dead code) | `src/services/auth/supabaseAuthProvider.ts` never imported anywhere | Delete, or consolidate `AuthProvider.tsx` to use it as its implementation |
 | Admin role/permission model | Missing | No role field checked anywhere in the client for admin routes | Design and implement a real role-based access model, ideally enforced server-side (RLS) too |
 

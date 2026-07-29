@@ -62,7 +62,7 @@ export default function DashboardScreen() {
           <Text>Longest streak: {data.longestStreak} days</Text>
           <Text>Current mission: {String(data.currentMissionSequence).padStart(3, "0")}</Text>
           <Pressable
-            onPress={() => router.push(`/mission/${String(data.currentMissionSequence).padStart(3, "0")}`)}
+            onPress={() => router.push("/missions")}
             style={{ borderWidth: 1, borderRadius: 12, padding: 14, alignItems: "center" }}
           >
             <Text>Continue learning</Text>

@@ -49,7 +49,7 @@ export default function WelcomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Sign in"
             style={styles.signInButton}
-            onPress={() => {}}
+            onPress={() => router.push("/auth/sign-in")}
           >
             <Text style={styles.signInText}>
               Already have an account? <Text style={styles.signInLink}>Sign in</Text>

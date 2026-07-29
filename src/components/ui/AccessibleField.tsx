@@ -31,9 +31,6 @@ export function AccessibleField(
       <TextInput
         accessibilityLabel={label}
         accessibilityHint={hint}
-        accessibilityState={{
-          invalid: Boolean(error),
-        }}
         allowFontScaling
         {...rest}
         style={[

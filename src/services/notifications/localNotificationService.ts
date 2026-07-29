@@ -7,7 +7,8 @@ import {
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
   }),
@@ -47,7 +48,10 @@ export async function scheduleLocalNotification(
         reminderType: decision.reminderType,
       },
     },
-    trigger: new Date(decision.scheduledFor),
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: new Date(decision.scheduledFor),
+    },
   });
 }
 

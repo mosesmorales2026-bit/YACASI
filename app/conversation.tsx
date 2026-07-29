@@ -141,7 +141,7 @@ export default function ConversationScreen() {
       }
       setIsTranscribing(true);
       setVoiceNotice("Turning your speech into text…");
-      const result = await transcribeAudio(uri, learningConfig.transcriptionLanguage);
+      const result = await transcribeAudio(uri);
       setInput(result.text);
       setVoiceNotice("Transcript ready. Review it, then send.");
     } catch (error) {

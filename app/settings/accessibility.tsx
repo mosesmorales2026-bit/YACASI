@@ -33,11 +33,13 @@ export default function AccessibilitySettingsScreen() {
     );
   }
 
+  const currentPreferences = preferences;
+
   async function update(
-    patch: Partial<typeof preferences>
+    patch: Partial<Omit<typeof currentPreferences, "learnerId">>
   ) {
     await updatePreferences({
-      ...preferences,
+      ...currentPreferences,
       ...patch,
     });
   }

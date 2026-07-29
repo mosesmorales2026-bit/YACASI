@@ -8,6 +8,7 @@ export type Mission001State = {
   step: number;
   learnerName?: string;
   completed: boolean;
+  completedObjectiveIds?: string[];
 };
 
 function normalize(input: string) {

@@ -102,7 +102,7 @@ export function runScenarioTurn(
 
   if (!step) {
     return {
-      reply: step?.retryPrompt ?? variant.completionReply,
+      reply: variant.completionReply,
       nextState: state,
     };
   }

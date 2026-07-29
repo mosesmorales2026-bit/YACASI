@@ -1,7 +1,4 @@
 node_modules/
-# Not committed: only resolves with --legacy-peer-deps due to unresolved
-# peer-dependency conflicts documented in docs/TECHNICAL_AUDIT.md.
-package-lock.json
 .expo/
 dist/
 web-build/

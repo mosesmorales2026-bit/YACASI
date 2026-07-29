@@ -1,6 +1,7 @@
 import {
   AccountDeletionRequest,
   FeedbackSubmission,
+  SupportDiagnosticContext,
   SupportTicket,
   SupportTicketType,
 } from "../../domain/support";
@@ -11,7 +12,7 @@ export async function createSupportTicket(input: {
   type: SupportTicketType;
   subject: string;
   message: string;
-  diagnosticContext?: Record<string, unknown>;
+  diagnosticContext?: SupportDiagnosticContext;
 }): Promise<SupportTicket> {
   const { data, error } = await supabase
     .from("support_tickets")

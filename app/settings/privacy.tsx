@@ -32,11 +32,13 @@ export default function PrivacySettingsScreen() {
 
   if (!consent) return null;
 
+  const currentConsent = consent;
+
   async function update(
-    patch: Partial<typeof consent>
+    patch: Partial<Omit<typeof currentConsent, "learnerId">>
   ) {
     await save({
-      ...consent,
+      ...currentConsent,
       ...patch,
     });
   }

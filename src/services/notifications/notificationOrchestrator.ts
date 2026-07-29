@@ -1,4 +1,4 @@
-import { getDashboardSummary } from "../progress/dashboardRepository";
+import { getDashboardSummary } from "../dashboard/dashboardRepository";
 import { listVocabularyMastery } from "../vocabulary/masteryRepository";
 import {
   getNotificationPreferences,

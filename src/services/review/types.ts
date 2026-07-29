@@ -2,7 +2,16 @@ export type ReviewCorrection = {
   original: string;
   improved: string;
   explanation: string;
-  category: "grammar" | "naturalness" | "vocabulary" | "pronunciation";
+  category:
+    | "grammar"
+    | "naturalness"
+    | "vocabulary"
+    | "pronunciation"
+    | "word_choice"
+    | "clarity"
+    | "register"
+    | "discourse"
+    | "tone";
 };
 
 export type ConversationReview = {
