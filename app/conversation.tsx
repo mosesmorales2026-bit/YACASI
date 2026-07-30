@@ -23,12 +23,9 @@ import {
 import { getCharacterForLearningLanguage } from "../src/data/characters";
 import { languageConfigs } from "../src/data/languageConfig";
 import { theme } from "../src/theme/theme";
-import {
-  createMission001Session,
-  finalizeMission001,
-  markObjectiveComplete,
-  recordAssistance,
-} from "../src/services/missions/mission001Session";
+import { mission001 } from "../src/data/missions/mission001";
+import { useAuth } from "../src/providers/AuthProvider";
+import { completeMission } from "../src/services/progress/completeMission";
 
 export default function ConversationScreen() {
   const params = useLocalSearchParams<{
@@ -40,6 +37,9 @@ export default function ConversationScreen() {
   const learningConfig = languageConfigs[
     (params.learning ?? "es") as "en" | "es"
   ];
+  const { learner } = useAuth();
+  const missionId = `001-${params.learning ?? "es"}`;
+  const missionXp = mission001.baseXp + mission001.completionBonusXp;
 
   const opening = useMemo(() => getOpeningMessage(params.ability), [params.ability]);
   const [messages, setMessages] = useState<ConversationMessage[]>([
@@ -57,6 +57,23 @@ export default function ConversationScreen() {
   const listRef = useRef<FlatList<ConversationMessage>>(null);
   const aiConfigured = isRemoteAiConfigured();
   const transcriptionConfigured = isRemoteTranscriptionConfigured();
+  const hasPersistedCompletion = useRef(false);
+
+  useEffect(() => {
+    if (!missionState.completed || !learner || hasPersistedCompletion.current) return;
+    hasPersistedCompletion.current = true;
+
+    completeMission({
+      learnerId: learner.id,
+      missionId,
+      score: 100,
+      xpAwarded: missionXp,
+      completedAt: new Date().toISOString(),
+    }).catch((error) => {
+      console.warn("Could not save Mission 001 completion.", error);
+      hasPersistedCompletion.current = false;
+    });
+  }, [missionState.completed, learner, missionId, missionXp]);
 
   useEffect(() => {
     let cancelled = false;
@@ -216,7 +233,7 @@ export default function ConversationScreen() {
           <View style={s.complete}>
             <Text style={s.completeEyebrow}>MISSION COMPLETE</Text>
             <Text style={s.completeTitle}>You introduced yourself.</Text>
-            <Pressable style={s.primary} onPress={() => router.push({ pathname: "/mission-complete", params: { ...params, learnerName: missionState.learnerName ?? "" } })}><Text style={s.primaryText}>Review mission</Text></Pressable>
+            <Pressable style={s.primary} onPress={() => router.push({ pathname: "/mission-complete", params: { ...params, missionId, earnedXp: String(missionXp), learnerName: missionState.learnerName ?? "" } })}><Text style={s.primaryText}>Review mission</Text></Pressable>
           </View>
         ) : (
           <View style={s.composerArea}>

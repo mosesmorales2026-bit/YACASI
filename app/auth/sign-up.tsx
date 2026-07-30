@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
 import { ActivityIndicator, Pressable, SafeAreaView, Text, TextInput, View } from "react-native";
 import { friendlyAuthError } from "../../src/services/auth/errorMessages";
@@ -6,6 +6,14 @@ import { supabaseAuthProvider } from "../../src/services/auth/supabaseAuthProvid
 import { validateSignUp } from "../../src/services/auth/validation";
 
 export default function SignUpScreen() {
+  const params = useLocalSearchParams<{
+    native?: string;
+    learning?: string;
+    goal?: string;
+    ability?: string;
+    personality?: string;
+    returnTo?: string;
+  }>();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,11 +34,25 @@ export default function SignUpScreen() {
         { email, password },
         {
           displayName,
-          nativeLanguage: "es",
-          learningLanguage: "en",
+          nativeLanguage: (params.native as "en" | "es") ?? "es",
+          learningLanguage: (params.learning as "en" | "es") ?? "en",
         }
       );
-      router.replace("/");
+
+      if (params.returnTo) {
+        router.replace({
+          pathname: params.returnTo as never,
+          params: {
+            native: params.native ?? "",
+            learning: params.learning ?? "",
+            goal: params.goal ?? "",
+            ability: params.ability ?? "",
+            personality: params.personality ?? "",
+          },
+        });
+      } else {
+        router.replace("/(tabs)");
+      }
     } catch (cause) {
       setError(friendlyAuthError(cause));
     } finally {

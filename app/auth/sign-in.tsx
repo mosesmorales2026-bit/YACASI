@@ -22,7 +22,7 @@ export default function SignInScreen() {
     setError("");
     try {
       await supabaseAuthProvider.signIn({ email, password });
-      router.replace("/");
+      router.replace("/(tabs)");
     } catch (cause) {
       setError(friendlyAuthError(cause));
     } finally {

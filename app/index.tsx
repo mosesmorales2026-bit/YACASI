@@ -1,5 +1,7 @@
 import { router } from "expo-router";
+import { useEffect } from "react";
 import {
+  ActivityIndicator,
   Pressable,
   SafeAreaView,
   StyleSheet,
@@ -7,8 +9,29 @@ import {
   View,
 } from "react-native";
 import { theme } from "../src/theme/theme";
+import { useAuth } from "../src/providers/AuthProvider";
+import { resolveAuthDestination } from "../src/services/navigation/authRedirect";
 
 export default function WelcomeScreen() {
+  const { isAuthenticated, learner, isLoading } = useAuth();
+  const destination = resolveAuthDestination({
+    isLoading,
+    hasSession: isAuthenticated,
+    hasProfile: Boolean(learner),
+  });
+
+  useEffect(() => {
+    if (destination) router.replace(destination);
+  }, [destination]);
+
+  if (isLoading || destination) {
+    return (
+      <SafeAreaView style={[styles.screen, styles.loadingScreen]}>
+        <ActivityIndicator />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.content}>
@@ -65,6 +88,10 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: theme.colors.background,
+  },
+  loadingScreen: {
+    alignItems: "center",
+    justifyContent: "center",
   },
   content: {
     flex: 1,
