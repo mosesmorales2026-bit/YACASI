@@ -95,21 +95,77 @@ results: `docs/PHASE2_SUPABASE_PROGRESSION_REPORT.md`.
   connected in this codebase. Setup steps to close this gap are in
   `docs/PHASE2_SUPABASE_PROGRESSION_REPORT.md` §J.
 
+## Phase 3 live-Supabase E2E verification — complete, code-level only (environment-blocked)
+Attempted to run the full authenticated-learner journey against a real
+Supabase development project. Both routes to a live project (local
+Docker-based Supabase, and hosted Supabase) are blocked by this audit
+environment's outbound egress policy — confirmed with exact proxy-failure
+evidence, not assumed. Per explicit user direction, proceeded code-level
+only: applied all 19 real migrations unmodified against a real (non-Docker)
+PostgreSQL 16 instance with a minimal `auth` schema stand-in, and verified
+RLS/account isolation, mission-completion idempotency, XP/streak/achievement
+correctness, and progression persistence directly at the SQL layer using
+the app's exact upsert/query shapes. Full detail, exact evidence, and every
+requirement marked Pass/Fail/Not Testable:
+`docs/PHASE3_LIVE_SUPABASE_E2E_REPORT.md`,
+`docs/PHASE3_TEST_ACCOUNT_MATRIX.md`, `docs/PHASE3_RLS_VERIFICATION.md`.
+
+- Two isolated test accounts created and driven through placement → Mission
+  001 → Mission 002, with duplicate-submission idempotency proven (no
+  duplicate rows, no XP/streak/achievement inflation) and progress proven to
+  survive a full "restart" (fresh database connection with no shared
+  session state).
+- RLS isolation verified both directions plus unauthenticated access, using
+  Postgres role/GUC simulation of exactly what PostgREST does per-request;
+  migration 019's `achievement_unlocks` INSERT-policy fix (found in Phase 2)
+  was reproduced with a definitive before/after test.
+- Failure-path behavior verified against a genuinely invalid, unreachable
+  endpoint (not a placeholder or assumption): a real sign-up attempt through
+  headless Chromium shows a friendly "Unable to connect" error with the form
+  still available for retry — no fake success, no crash.
+- Added a real automated test suite for the first time in this codebase:
+  Jest, 6 suites / 33 tests, covering mission-completion idempotency,
+  progression reads, unit-unlock calculation, and authentication-required
+  behavior. Added a checked-in, reproducible SQL test harness
+  (`supabase/tests/`) that also runs unmodified against a real Supabase
+  project's Postgres connection once one is reachable.
+- Secrets audit re-confirmed clean: `.env.example` has only variable names,
+  `.gitignore` excludes `.env`/`.env.local`, no service-role key usage
+  anywhere in `src/`/`app/` (only in the server-side Edge Function, the
+  correct location).
+- Re-verified clean: `npm install`, `npx tsc --noEmit` (0 errors), and
+  `npx expo export` (web/iOS/Android) all still pass; Playwright cold-start
+  regression re-run (13 routes, 0 page errors).
+- **New finding:** `learner_profiles.streak_days` is dead — written nowhere,
+  read nowhere; the real streak lives in `learner_stats`.
+- **New finding:** password-reset is implemented in the auth service layer
+  but has no UI entry point anywhere in `app/`.
+- **Still not verified: any actual write against a live Supabase backend.**
+  This is now the single largest remaining gap across all four phases —
+  everything SQL/RLS-layer-verifiable has been verified; what remains is
+  strictly the network/auth/client-library integration layer (GoTrue,
+  PostgREST, `@supabase/supabase-js`), which requires an environment with
+  outbound access to a real Supabase project.
+
 ## Current decision
 Architecture, planning, Phase 0 build stabilization, Phase 1 core-journey
-wiring, and Phase 2 Supabase progression integration are complete at the
-code level. None of it has ever been executed against a real backend.
-Production implementation (real AI/speech/billing integration, remote push,
-offline sync transport, native on-device verification, live-backend
-verification) and everything after it — testing, deployment, store
-submission, and launch — remain incomplete.
+wiring, Phase 2 Supabase progression integration, and Phase 3 SQL-layer/RLS
+verification are complete. The schema, triggers, RLS policies, and app-level
+upsert logic have all been proven correct against real Postgres. None of it
+has ever been executed against a live Supabase project's GoTrue/PostgREST/
+client-SDK stack — that remains the single largest open gap, blocked by this
+audit environment's network policy, not by any known code defect. Production
+implementation (real AI/speech/billing integration, remote push, offline
+sync transport, native on-device verification) and everything after it —
+testing, deployment, store submission, and launch — remain incomplete.
 
 ## Next phase
-Run the full journey (Phase 1 + Phase 2) against a real Supabase project
-(setup steps in `docs/PHASE2_SUPABASE_PROGRESSION_REPORT.md` §J) to confirm
-it works end-to-end, not just at the code level — this is now the single
-largest remaining gap across all three phases. Then continue with the
-unresolved production epics identified in
-`docs/IMPLEMENTATION_GAP_REGISTER.md` and `docs/RECOMMENDED_BUILD_STRATEGY.md`.
-Do not begin another speculative feature-planning sequence until the internal
-production milestone passes.
+Re-run `docs/PHASE3_LIVE_SUPABASE_E2E_REPORT.md`'s checklist from an
+environment with outbound access to a real Supabase project (or a
+self-hosted Supabase reachable from this environment) to close the one
+remaining gap: live GoTrue/PostgREST/client-SDK verification. The
+`supabase/tests/` SQL harness and the Jest suite are both already written
+and reusable for that pass. Then continue with the unresolved production
+epics identified in `docs/IMPLEMENTATION_GAP_REGISTER.md` and
+`docs/RECOMMENDED_BUILD_STRATEGY.md`. Do not begin AI, speech, billing, or
+design work until the live-backend verification milestone passes.

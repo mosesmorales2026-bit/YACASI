@@ -47,7 +47,8 @@
     "validate:rc3": "node scripts/validate-rc3-gold-master.cjs",
     "release:gold-master": "node scripts/generate-gold-master-package.cjs",
     "handoff:package": "node scripts/generate-founder-handoff.cjs",
-    "validate:handoff": "node scripts/validate-founder-handoff.cjs"
+    "validate:handoff": "node scripts/validate-founder-handoff.cjs",
+    "test": "jest"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.1.2",
@@ -75,8 +76,11 @@
     "react-native-web": "~0.21.0"
   },
   "devDependencies": {
+    "@types/jest": "^29.5.14",
     "@types/react": "^19.1.0",
     "dotenv": "^17.4.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.12",
     "typescript": "^5.9.0"
   }
 }
