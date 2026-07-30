@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  ActivityIndicator,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -16,6 +17,10 @@ import {
   respondToMission003,
 } from "../src/services/conversation/mission003";
 import { theme } from "../src/theme/theme";
+import { useMissionCompletion } from "../src/hooks/useMissionCompletion";
+import { useRequireAuth } from "../src/hooks/useRequireAuth";
+
+const MISSION_XP = 125;
 
 type Message = {
   role: "friend" | "learner";
@@ -33,6 +38,7 @@ export default function FriendMissionScreen() {
   }>();
 
   const learning = params.learning ?? "es";
+  const { isBlocked } = useRequireAuth("/friend-mission", params);
   const opening = useMemo(() => getMission003Opening(learning), [learning]);
 
   const [messages, setMessages] = useState<Message[]>([
@@ -42,6 +48,46 @@ export default function FriendMissionScreen() {
     createMission003State()
   );
   const [input, setInput] = useState("");
+  const missionId = params.missionId ?? `003-${learning}`;
+  const { finishMission, isSaving, error: saveError } = useMissionCompletion();
+  const [isSaved, setIsSaved] = useState(false);
+
+  function buildParams() {
+    return {
+      learnerName: "",
+      earnedXp: String(MISSION_XP),
+      hints: "0",
+      translations: "0",
+      repeats: "0",
+      slows: "0",
+      transcript: JSON.stringify(
+        messages.map((message) => ({
+          role: message.role === "friend" ? "sofia" : "learner",
+          text: message.text,
+        }))
+      ),
+      missionId,
+      learning,
+    };
+  }
+
+  useEffect(() => {
+    if (!missionState.completed || isSaved || isSaving) return;
+    void finishMission({ missionId, xpAwarded: MISSION_XP }).then((result) => {
+      if (result) {
+        setIsSaved(true);
+        router.replace({ pathname: "/mission-complete", params: buildParams() });
+      }
+    });
+  }, [missionState.completed, isSaved, isSaving, missionId]);
+
+  if (isBlocked) {
+    return (
+      <SafeAreaView style={[styles.screen, styles.saveArea]}>
+        <ActivityIndicator />
+      </SafeAreaView>
+    );
+  }
 
   function send() {
     const trimmed = input.trim();
@@ -58,30 +104,6 @@ export default function FriendMissionScreen() {
     setMessages(nextMessages);
     setMissionState(result.nextState);
     setInput("");
-
-    if (result.nextState.completed) {
-      setTimeout(() => {
-        router.replace({
-          pathname: "/mission-complete",
-          params: {
-            learnerName: "",
-            earnedXp: "125",
-            hints: "0",
-            translations: "0",
-            repeats: "0",
-            slows: "0",
-            transcript: JSON.stringify(
-              nextMessages.map((message) => ({
-                role: message.role === "friend" ? "sofia" : "learner",
-                text: message.text,
-              }))
-            ),
-            missionId: params.missionId ?? `003-${learning}`,
-            learning,
-          },
-        });
-      }, 650);
-    }
   }
 
   return (
@@ -119,28 +141,55 @@ export default function FriendMissionScreen() {
         ))}
       </ScrollView>
 
-      <View style={styles.inputArea}>
-        <TextInput
-          value={input}
-          onChangeText={setInput}
-          onSubmitEditing={send}
-          editable={!missionState.completed}
-          placeholder={
-            learning === "es"
-              ? "Responde en español…"
-              : "Answer in English…"
-          }
-          placeholderTextColor={theme.colors.textSecondary}
-          style={styles.input}
-        />
-        <Pressable
-          onPress={send}
-          disabled={!input.trim() || missionState.completed}
-          style={styles.sendButton}
-        >
-          <Text style={styles.sendText}>↑</Text>
-        </Pressable>
-      </View>
+      {missionState.completed ? (
+        <View style={styles.saveArea}>
+          {saveError ? (
+            <>
+              <Text style={styles.saveErrorText}>{saveError}</Text>
+              <Pressable
+                style={styles.sendButton}
+                onPress={() =>
+                  void finishMission({ missionId, xpAwarded: MISSION_XP }).then((result) => {
+                    if (result) {
+                      setIsSaved(true);
+                      router.replace({ pathname: "/mission-complete", params: buildParams() });
+                    }
+                  })
+                }
+              >
+                <Text style={styles.sendText}>↻</Text>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              <ActivityIndicator />
+              <Text style={styles.saveText}>Saving your progress…</Text>
+            </>
+          )}
+        </View>
+      ) : (
+        <View style={styles.inputArea}>
+          <TextInput
+            value={input}
+            onChangeText={setInput}
+            onSubmitEditing={send}
+            placeholder={
+              learning === "es"
+                ? "Responde en español…"
+                : "Answer in English…"
+            }
+            placeholderTextColor={theme.colors.textSecondary}
+            style={styles.input}
+          />
+          <Pressable
+            onPress={send}
+            disabled={!input.trim()}
+            style={styles.sendButton}
+          >
+            <Text style={styles.sendText}>↑</Text>
+          </Pressable>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -160,6 +209,9 @@ const styles = StyleSheet.create({
   speaker:{color:theme.colors.accent,fontSize:8,fontWeight:"900",letterSpacing:1},
   messageText:{marginTop:5,color:theme.colors.textPrimary,fontSize:15,lineHeight:22},
   inputArea:{flexDirection:"row",alignItems:"center",padding:theme.spacing.md,borderTopWidth:1,borderTopColor:theme.colors.border},
+  saveArea:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:10,padding:theme.spacing.lg,borderTopWidth:1,borderTopColor:theme.colors.border},
+  saveText:{color:theme.colors.textSecondary,fontSize:13},
+  saveErrorText:{flex:1,color:theme.colors.textSecondary,fontSize:13},
   input:{flex:1,minHeight:50,paddingHorizontal:16,borderRadius:theme.radius.pill,backgroundColor:theme.colors.surface,color:theme.colors.textPrimary,fontSize:15},
   sendButton:{width:48,height:48,marginLeft:8,alignItems:"center",justifyContent:"center",borderRadius:24,backgroundColor:theme.colors.accent},
   sendText:{color:theme.colors.textPrimary,fontSize:22,fontWeight:"900"},

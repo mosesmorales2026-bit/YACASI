@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import {
+  ActivityIndicator,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -10,13 +11,12 @@ import {
 } from "react-native";
 import { languageConfigs } from "../src/data/languageConfig";
 import { missionUnits } from "../src/data/missions/catalog";
-import { createEmptyLearnerProfile } from "../src/services/learner/adaptiveProfile";
-import { loadLearnerProfile } from "../src/services/learner/storage";
-import { LearnerProfile } from "../src/services/learner/types";
+import { useAuth } from "../src/providers/AuthProvider";
+import { useMissionProgress } from "../src/hooks/useMissionProgress";
 import {
   MissionRecommendation,
-  recommendMissions,
-} from "../src/services/missions/adaptiveMissionSelection";
+  recommendMissionsFromProgress,
+} from "../src/services/missions/supabaseMissionSelection";
 import { theme } from "../src/theme/theme";
 import { hasScenarioForMission } from "../src/services/scenario/registry";
 import { buildWorldProgress } from "../src/services/progress/unitProgress";
@@ -32,24 +32,40 @@ export default function MissionsScreen() {
 
   const learning = params.learning ?? "es";
   const language = languageConfigs[learning];
-  const [profile, setProfile] = useState<LearnerProfile>(
-    createEmptyLearnerProfile()
-  );
+  const { learner } = useAuth();
+  const { completedMissionIds, isLoading, error, refresh } = useMissionProgress();
 
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      void loadLearnerProfile().then((loaded) => {
-        if (active) setProfile(loaded);
-      });
-      return () => {
-        active = false;
-      };
-    }, [])
+      void refresh();
+    }, [refresh])
   );
 
-  const recommendations = recommendMissions(profile, learning);
-  const worldProgress = buildWorldProgress(profile, learning);
+  if (isLoading) {
+    return (
+      <SafeAreaView style={[styles.screen, styles.centered]}>
+        <ActivityIndicator />
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={[styles.screen, styles.centered]}>
+        <Text style={styles.errorText} accessibilityRole="alert">{error}</Text>
+        <Pressable onPress={() => void refresh()} style={styles.retryButton}>
+          <Text style={styles.retryText}>Try again</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+
+  const recommendations = recommendMissionsFromProgress(
+    learning,
+    completedMissionIds,
+    learner?.currentMissionSequence ?? 1
+  );
+  const worldProgress = buildWorldProgress(completedMissionIds, learning);
 
   function openMission(item: MissionRecommendation) {
     if (!item.unlocked) return;
@@ -102,21 +118,6 @@ export default function MissionsScreen() {
     if (item.mission.id.startsWith("003-")) {
       router.push({
         pathname: "/friend-mission",
-        params: {
-          native: params.native ?? "",
-          learning,
-          goal: params.goal ?? "",
-          ability: params.ability ?? "",
-          personality: params.personality ?? "",
-          missionId: item.mission.id,
-        },
-      });
-      return;
-    }
-
-    if (item.mission.id.startsWith("004-")) {
-      router.push({
-        pathname: "/restroom-mission",
         params: {
           native: params.native ?? "",
           learning,
@@ -269,6 +270,10 @@ export default function MissionsScreen() {
 
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:theme.colors.background},
+  centered:{alignItems:"center",justifyContent:"center",padding:theme.spacing.lg,gap:16},
+  errorText:{color:theme.colors.textSecondary,fontSize:14,textAlign:"center"},
+  retryButton:{borderWidth:1,borderColor:theme.colors.border,borderRadius:theme.radius.md,paddingVertical:12,paddingHorizontal:24},
+  retryText:{color:theme.colors.textPrimary,fontSize:14,fontWeight:"700"},
   content:{padding:theme.spacing.lg,paddingBottom:theme.spacing.xxl},
   brand:{color:theme.colors.accent,fontSize:17,fontWeight:"900",letterSpacing:2.5},
   eyebrow:{marginTop:theme.spacing.xl,color:theme.colors.textSecondary,fontSize:10,fontWeight:"900",letterSpacing:1},

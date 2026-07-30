@@ -10,9 +10,12 @@ import { updateStreak } from "./streakEngine";
 function completedUnitsFromMissionCount(completedMissionIds: string[]): string[] {
   const completed = new Set(completedMissionIds.map((id) => Number.parseInt(id.slice(0, 3), 10)));
   const units: [string, number, number][] = [
-    ["First Conversations", 1, 10],
-    ["Work, Appointments & Travel", 11, 30],
-    ["Workplace", 31, 35],
+    ["First Conversations", 1, 6],
+    ["Food & Service", 7, 12],
+    ["Shopping & Money", 13, 18],
+    ["Directions & Transportation", 19, 24],
+    ["Daily Life & People", 25, 30],
+    ["Work, Appointments & Travel", 31, 35],
     ["Banking", 36, 40],
     ["Home & Apartment", 41, 45],
     ["Friends & Social Life", 46, 50],

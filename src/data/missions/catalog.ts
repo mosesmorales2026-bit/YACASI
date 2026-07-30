@@ -7,7 +7,6 @@ export type MissionUnit =
   | "Directions & Transportation"
   | "Daily Life & People"
   | "Work, Appointments & Travel"
-  | "Workplace"
   | "Banking"
   | "Home & Apartment"
   | "Friends & Social Life"
@@ -73,7 +72,49 @@ export const missionUnits: {
     id: "Work, Appointments & Travel",
     sequence: 6,
     description: "Use beginner language in work, scheduling, hotel, and urgent-help situations.",
-    missionRange: "031–036",
+    missionRange: "031–035",
+  },
+  {
+    id: "Banking",
+    sequence: 7,
+    description: "Handle everyday banking tasks — ask questions, manage accounts, and resolve money problems.",
+    missionRange: "036–040",
+  },
+  {
+    id: "Home & Apartment",
+    sequence: 8,
+    description: "Handle housing situations — leases, maintenance requests, and living with neighbors.",
+    missionRange: "041–045",
+  },
+  {
+    id: "Friends & Social Life",
+    sequence: 9,
+    description: "Build and maintain friendships through invitations, plans, and social conversations.",
+    missionRange: "046–050",
+  },
+  {
+    id: "Emergencies",
+    sequence: 10,
+    description: "Respond to urgent situations — call for help, describe problems, and get assistance quickly.",
+    missionRange: "051–055",
+  },
+  {
+    id: "Government & DMV",
+    sequence: 11,
+    description: "Navigate government offices and the DMV — forms, appointments, and official procedures.",
+    missionRange: "056–060",
+  },
+  {
+    id: "Parenting & School",
+    sequence: 12,
+    description: "Communicate about a child's schooling — registration, teacher conversations, and school events.",
+    missionRange: "061–065",
+  },
+  {
+    id: "Advanced Conversations",
+    sequence: 13,
+    description: "Handle complex, nuanced conversations that combine multiple real-world skills.",
+    missionRange: "066–070",
   },
 ];
 

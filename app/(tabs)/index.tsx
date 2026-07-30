@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useDashboard } from "../../src/hooks/useDashboard";
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
@@ -21,6 +21,12 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 
 export default function DashboardScreen() {
   const { data, isLoading, error, refresh } = useDashboard();
+
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+    }, [refresh])
+  );
 
   if (isLoading) {
     return (

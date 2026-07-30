@@ -1,5 +1,5 @@
 import { LearnerProfile } from "../../domain/product";
-import { createLearnerProfile, getLearnerProfile } from "../profile/profileRepository";
+import { getLearnerProfile, upsertLearnerProfile } from "../profile/profileRepository";
 import { supabase } from "../supabase/client";
 import { AuthCredentials, AuthProvider, AuthSession } from "./types";
 
@@ -41,9 +41,13 @@ export const supabaseAuthProvider: AuthProvider = {
     if (error) throw error;
     const userId = requireUserId(data.user?.id);
 
+    // The DB trigger (handle_new_user) creates the profile row synchronously
+    // on signUp, so this almost always just reads it back. upsert (not
+    // insert) here purely as a safety net against a race where the trigger
+    // hasn't landed yet — it must never fail with a duplicate-key error.
     const learner: LearnerProfile =
       (await getLearnerProfile(userId)) ??
-      (await createLearnerProfile({
+      (await upsertLearnerProfile({
         id: userId,
         displayName: profile.displayName,
         nativeLanguage: profile.nativeLanguage,

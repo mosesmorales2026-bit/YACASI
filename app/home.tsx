@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
+  ActivityIndicator,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -15,6 +16,7 @@ import {
   buildAdaptiveHomeModel,
 } from "../src/services/home/adaptiveHome";
 import { loadLearnerProfile } from "../src/services/learner/storage";
+import { useMissionProgress } from "../src/hooks/useMissionProgress";
 import { theme } from "../src/theme/theme";
 import { buildWorldProgress } from "../src/services/progress/unitProgress";
 
@@ -31,42 +33,64 @@ export default function HomeScreen() {
   const language = languageConfigs[learning];
   const guide = getCharacterForLearningLanguage(learning);
 
+  // Skill/mastery illustration (headline, recommendation copy, skill cards)
+  // has no Supabase table backing it — kept local-only, see
+  // docs/PHASE2_SUPABASE_PROGRESSION_REPORT.md. XP, mission count, and unit
+  // progress below are authoritative from Supabase via useMissionProgress().
   const [model, setModel] = useState<AdaptiveHomeModel>(
     buildAdaptiveHomeModel(null)
   );
-  const [unitProgress, setUnitProgress] = useState({
-    completed: 0,
-    total: 6,
-    percent: 0,
-    complete: false,
-  });
+  const {
+    completedMissionIds,
+    totalXp,
+    isLoading,
+    error,
+    refresh: refreshProgress,
+  } = useMissionProgress();
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-
-      async function refresh() {
-        const profile = await loadLearnerProfile();
-        if (active) {
-          setModel(buildAdaptiveHomeModel(profile));
-          const world = buildWorldProgress(profile, learning);
-          const unitOne = world.unitProgress[0];
-          setUnitProgress({
-            completed: unitOne.completedCount,
-            total: unitOne.totalMissions,
-            percent: unitOne.percent,
-            complete: unitOne.complete,
-          });
-        }
-      }
-
-      void refresh();
-
+      void loadLearnerProfile().then((profile) => {
+        if (active) setModel(buildAdaptiveHomeModel(profile));
+      });
+      void refreshProgress();
       return () => {
         active = false;
       };
-    }, [])
+    }, [refreshProgress])
   );
+
+  const world = buildWorldProgress(completedMissionIds, learning);
+  const unitOne = world.unitProgress[0];
+  const unitProgress = {
+    completed: unitOne.completedCount,
+    total: unitOne.totalMissions,
+    percent: unitOne.percent,
+    complete: unitOne.complete,
+  };
+  const missionsCompleted = completedMissionIds.filter((id) =>
+    id.endsWith(`-${learning}`)
+  ).length;
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={[styles.screen, styles.centered]}>
+        <ActivityIndicator />
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={[styles.screen, styles.centered]}>
+        <Text style={styles.errorText} accessibilityRole="alert">{error}</Text>
+        <Pressable onPress={() => void refreshProgress()} style={styles.retryButton}>
+          <Text style={styles.retryText}>Try again</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
 
 
   function openUnitProgress() {
@@ -127,7 +151,7 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.xpBadge}>
-            <Text style={styles.xpValue}>{model.totalXp}</Text>
+            <Text style={styles.xpValue}>{totalXp}</Text>
             <Text style={styles.xpLabel}>XP</Text>
           </View>
         </View>
@@ -144,7 +168,7 @@ export default function HomeScreen() {
             </View>
             <View style={styles.missionCount}>
               <Text style={styles.missionNumber}>
-                {model.missionsCompleted}
+                {missionsCompleted}
               </Text>
               <Text style={styles.missionLabel}>missions</Text>
             </View>
@@ -304,6 +328,29 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: theme.colors.background,
+  },
+  centered: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: theme.spacing.lg,
+    gap: 16,
+  },
+  errorText: {
+    color: theme.colors.textSecondary,
+    fontSize: 14,
+    textAlign: "center",
+  },
+  retryButton: {
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+  },
+  retryText: {
+    color: theme.colors.textPrimary,
+    fontSize: 14,
+    fontWeight: "700",
   },
   content: {
     padding: theme.spacing.lg,

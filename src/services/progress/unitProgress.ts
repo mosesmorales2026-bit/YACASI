@@ -4,7 +4,6 @@ import {
   missionCatalog,
   missionUnits,
 } from "../../data/missions/catalog";
-import { LearnerProfile } from "../learner/types";
 
 export type UnitProgress = {
   unit: MissionUnit;
@@ -32,10 +31,10 @@ export type WorldProgress = {
 };
 
 function normalizedCompleted(
-  profile: LearnerProfile,
+  completedMissionIds: string[],
   language: "en" | "es"
 ) {
-  const ids = new Set(profile.missionsCompleted);
+  const ids = new Set(completedMissionIds);
 
   // Backward compatibility for the earliest Alpha profile.
   if (ids.has("001")) ids.add(`001-${language}`);
@@ -44,10 +43,10 @@ function normalizedCompleted(
 }
 
 export function buildWorldProgress(
-  profile: LearnerProfile,
+  completedMissionIds: string[],
   language: "en" | "es"
 ): WorldProgress {
-  const completed = normalizedCompleted(profile, language);
+  const completed = normalizedCompleted(completedMissionIds, language);
   const languageMissions = missionCatalog.filter(
     (mission) => mission.language === language
   );
@@ -120,12 +119,12 @@ export function buildWorldProgress(
 }
 
 export function justCompletedUnit(
-  previousProfile: LearnerProfile,
-  nextProfile: LearnerProfile,
+  previousCompletedMissionIds: string[],
+  nextCompletedMissionIds: string[],
   language: "en" | "es"
 ) {
-  const before = buildWorldProgress(previousProfile, language);
-  const after = buildWorldProgress(nextProfile, language);
+  const before = buildWorldProgress(previousCompletedMissionIds, language);
+  const after = buildWorldProgress(nextCompletedMissionIds, language);
 
   return after.unitProgress.find((unit) => {
     const previous = before.unitProgress.find(

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { placementQuestionBank } from "../../src/data/placement/questionBank";
-import { useAuth } from "../../src/providers/AuthProvider";
+import { useRequireAuth } from "../../src/hooks/useRequireAuth";
 import { usePlacementTest } from "../../src/hooks/usePlacementTest";
 import { scoreOpenResponse } from "../../src/services/placement/evidenceBuilder";
 
@@ -22,25 +22,17 @@ export default function PlacementTestScreen() {
     ability?: string;
     personality?: string;
   }>();
-  const { learner, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { learner, isBlocked } = useRequireAuth("/placement", params);
   const { session, isLoading, error, start, answer, finish } = usePlacementTest();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [finishError, setFinishError] = useState<string | null>(null);
   const q = useMemo(
     () => placementQuestionBank[session?.currentStep ?? 0],
     [session?.currentStep]
   );
 
-  useEffect(() => {
-    // Gate on isAuthenticated, not learner — see app/cafe.tsx for why.
-    if (authLoading || isAuthenticated) return;
-    router.replace({
-      pathname: "/auth/sign-up",
-      params: { ...params, returnTo: "/placement" },
-    });
-  }, [authLoading, isAuthenticated]);
-
-  if (authLoading || !learner || isLoading) {
+  if (isBlocked || isLoading) {
     return (
       <SafeAreaView style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
         <ActivityIndicator />
@@ -97,13 +89,19 @@ export default function PlacementTestScreen() {
 
   if (!q) {
     return (
-      <SafeAreaView style={{ flex: 1, padding: 24, justifyContent: "center" }}>
+      <SafeAreaView style={{ flex: 1, padding: 24, justifyContent: "center", gap: 14 }}>
+        {finishError ? <Text>{finishError}</Text> : null}
         <Pressable
           disabled={busy}
           onPress={async () => {
             setBusy(true);
+            setFinishError(null);
             try {
               await finish();
+            } catch (cause) {
+              setFinishError(
+                cause instanceof Error ? cause.message : "Could not calculate your result. Please try again."
+              );
             } finally {
               setBusy(false);
             }

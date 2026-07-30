@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import {
+  ActivityIndicator,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -9,13 +10,8 @@ import {
   View,
 } from "react-native";
 import { languageConfigs } from "../src/data/languageConfig";
-import { createEmptyLearnerProfile } from "../src/services/learner/adaptiveProfile";
-import { loadLearnerProfile } from "../src/services/learner/storage";
-import { LearnerProfile } from "../src/services/learner/types";
-import {
-  WorldProgress,
-  buildWorldProgress,
-} from "../src/services/progress/unitProgress";
+import { useMissionProgress } from "../src/hooks/useMissionProgress";
+import { buildWorldProgress } from "../src/services/progress/unitProgress";
 import { theme } from "../src/theme/theme";
 
 export default function UnitProgressScreen() {
@@ -26,29 +22,34 @@ export default function UnitProgressScreen() {
 
   const learning = params.learning ?? "es";
   const language = languageConfigs[learning];
-
-  const emptyProfile = createEmptyLearnerProfile();
-  const [profile, setProfile] = useState<LearnerProfile>(emptyProfile);
-  const [progress, setProgress] = useState<WorldProgress>(
-    buildWorldProgress(emptyProfile, learning)
-  );
+  const { completedMissionIds, isLoading, error, refresh } = useMissionProgress();
 
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-
-      void loadLearnerProfile().then((loaded) => {
-        if (!active) return;
-        setProfile(loaded);
-        setProgress(buildWorldProgress(loaded, learning));
-      });
-
-      return () => {
-        active = false;
-      };
-    }, [learning])
+      void refresh();
+    }, [refresh])
   );
 
+  if (isLoading) {
+    return (
+      <SafeAreaView style={[styles.screen, styles.centered]}>
+        <ActivityIndicator />
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={[styles.screen, styles.centered]}>
+        <Text style={styles.errorText} accessibilityRole="alert">{error}</Text>
+        <Pressable onPress={() => void refresh()} style={styles.retryButton}>
+          <Text style={styles.retryText}>Try again</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+
+  const progress = buildWorldProgress(completedMissionIds, learning);
   const unitOne = progress.unitProgress[0];
   const unitTwo = progress.unitProgress[1];
   const celebrating =
@@ -172,6 +173,10 @@ export default function UnitProgressScreen() {
 
 const styles = StyleSheet.create({
   screen:{flex:1,backgroundColor:theme.colors.background},
+  centered:{alignItems:"center",justifyContent:"center",padding:theme.spacing.lg,gap:16},
+  errorText:{color:theme.colors.textSecondary,fontSize:14,textAlign:"center"},
+  retryButton:{borderWidth:1,borderColor:theme.colors.border,borderRadius:theme.radius.md,paddingVertical:12,paddingHorizontal:24},
+  retryText:{color:theme.colors.textPrimary,fontSize:14,fontWeight:"700"},
   content:{padding:theme.spacing.lg,paddingBottom:theme.spacing.xxl},
   brand:{color:theme.colors.accent,fontSize:18,fontWeight:"900",letterSpacing:2.5},
   eyebrow:{marginTop:theme.spacing.xl,color:theme.colors.textSecondary,fontSize:10,fontWeight:"900",letterSpacing:1},

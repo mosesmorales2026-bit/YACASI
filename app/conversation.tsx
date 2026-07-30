@@ -8,7 +8,7 @@ import {
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, FlatList, KeyboardAvoidingView, Platform, Pressable,
+  ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable,
   SafeAreaView, StyleSheet, Text, TextInput, View,
 } from "react-native";
 import {
@@ -25,7 +25,7 @@ import { languageConfigs } from "../src/data/languageConfig";
 import { theme } from "../src/theme/theme";
 import { mission001 } from "../src/data/missions/mission001";
 import { useAuth } from "../src/providers/AuthProvider";
-import { completeMission } from "../src/services/progress/completeMission";
+import { useMissionCompletion } from "../src/hooks/useMissionCompletion";
 
 export default function ConversationScreen() {
   const params = useLocalSearchParams<{
@@ -38,6 +38,7 @@ export default function ConversationScreen() {
     (params.learning ?? "es") as "en" | "es"
   ];
   const { learner } = useAuth();
+  const { finishMission, isSaving, error: saveError } = useMissionCompletion();
   const missionId = `001-${params.learning ?? "es"}`;
   const missionXp = mission001.baseXp + mission001.completionBonusXp;
 
@@ -57,23 +58,14 @@ export default function ConversationScreen() {
   const listRef = useRef<FlatList<ConversationMessage>>(null);
   const aiConfigured = isRemoteAiConfigured();
   const transcriptionConfigured = isRemoteTranscriptionConfigured();
-  const hasPersistedCompletion = useRef(false);
+  const [isSaved, setIsSaved] = useState(false);
 
   useEffect(() => {
-    if (!missionState.completed || !learner || hasPersistedCompletion.current) return;
-    hasPersistedCompletion.current = true;
-
-    completeMission({
-      learnerId: learner.id,
-      missionId,
-      score: 100,
-      xpAwarded: missionXp,
-      completedAt: new Date().toISOString(),
-    }).catch((error) => {
-      console.warn("Could not save Mission 001 completion.", error);
-      hasPersistedCompletion.current = false;
+    if (!missionState.completed || isSaved || isSaving) return;
+    void finishMission({ missionId, xpAwarded: missionXp }).then((result) => {
+      if (result) setIsSaved(true);
     });
-  }, [missionState.completed, learner, missionId, missionXp]);
+  }, [missionState.completed, isSaved, isSaving, missionId, missionXp]);
 
   useEffect(() => {
     let cancelled = false;
@@ -233,7 +225,27 @@ export default function ConversationScreen() {
           <View style={s.complete}>
             <Text style={s.completeEyebrow}>MISSION COMPLETE</Text>
             <Text style={s.completeTitle}>You introduced yourself.</Text>
-            <Pressable style={s.primary} onPress={() => router.push({ pathname: "/mission-complete", params: { ...params, missionId, earnedXp: String(missionXp), learnerName: missionState.learnerName ?? "" } })}><Text style={s.primaryText}>Review mission</Text></Pressable>
+            {saveError ? (
+              <>
+                <Text style={s.saveNotice}>{saveError}</Text>
+                <Pressable
+                  style={s.primary}
+                  onPress={() => void finishMission({ missionId, xpAwarded: missionXp }).then((result) => { if (result) setIsSaved(true); })}
+                >
+                  <Text style={s.primaryText}>Try saving again</Text>
+                </Pressable>
+              </>
+            ) : (
+              <Pressable
+                disabled={!isSaved}
+                style={[s.primary, !isSaved && s.disabled]}
+                onPress={() => router.push({ pathname: "/mission-complete", params: { ...params, missionId, earnedXp: String(missionXp), learnerName: missionState.learnerName ?? "" } })}
+              >
+                {isSaving && !isSaved
+                  ? <ActivityIndicator />
+                  : <Text style={s.primaryText}>Review mission</Text>}
+              </Pressable>
+            )}
           </View>
         ) : (
           <View style={s.composerArea}>
@@ -255,5 +267,5 @@ export default function ConversationScreen() {
 const s = StyleSheet.create({
   screen:{flex:1,backgroundColor:theme.colors.background},header:{minHeight:72,flexDirection:"row",alignItems:"center",paddingHorizontal:theme.spacing.md,borderBottomWidth:1,borderBottomColor:theme.colors.border},
   back:{width:40,height:40,borderRadius:20,alignItems:"center",justifyContent:"center",backgroundColor:theme.colors.surface},backText:{color:theme.colors.textPrimary,fontSize:30},avatar:{marginLeft:8,width:42,height:42,borderRadius:21,alignItems:"center",justifyContent:"center",backgroundColor:theme.colors.surfaceRaised,borderWidth:1,borderColor:theme.colors.accent},avatarText:{color:theme.colors.textPrimary,fontWeight:"800",fontSize:17},headerText:{flex:1,marginLeft:10},name:{color:theme.colors.textPrimary,fontWeight:"800",fontSize:16},status:{marginTop:2,color:theme.colors.textSecondary,fontSize:11},step:{paddingHorizontal:10,paddingVertical:6,borderRadius:999,backgroundColor:theme.colors.surface},stepText:{color:theme.colors.accent,fontSize:11,fontWeight:"800"},
-  list:{padding:theme.spacing.md,paddingBottom:theme.spacing.lg},row:{marginBottom:10,alignItems:"flex-start"},rowLearner:{alignItems:"flex-end"},bubble:{maxWidth:"84%",paddingHorizontal:16,paddingVertical:12,borderRadius:18},sofiaBubble:{backgroundColor:theme.colors.surface,borderTopLeftRadius:6},learnerBubble:{backgroundColor:theme.colors.accent,borderTopRightRadius:6},message:{color:theme.colors.textPrimary,fontSize:16,lineHeight:23},composerArea:{padding:theme.spacing.md,borderTopWidth:1,borderTopColor:theme.colors.border},helpRow:{flexDirection:"row",gap:6,marginBottom:8},help:{flex:1,minHeight:34,alignItems:"center",justifyContent:"center",borderRadius:999,backgroundColor:theme.colors.surface,borderWidth:1,borderColor:theme.colors.border},helpText:{color:theme.colors.textSecondary,fontSize:10,fontWeight:"700"},notice:{padding:9,borderRadius:12,backgroundColor:theme.colors.surfaceRaised,marginBottom:8},noticeText:{color:theme.colors.textSecondary,fontSize:11,textAlign:"center"},composer:{flexDirection:"row",alignItems:"center",gap:8},mic:{width:52,height:52,borderRadius:26,alignItems:"center",justifyContent:"center",backgroundColor:theme.colors.surfaceRaised,borderWidth:1,borderColor:theme.colors.accent},micRecording:{backgroundColor:theme.colors.accent},micText:{fontSize:21,color:theme.colors.textPrimary},input:{flex:1,minHeight:52,paddingHorizontal:14,borderRadius:18,color:theme.colors.textPrimary,backgroundColor:theme.colors.surface,borderWidth:1,borderColor:theme.colors.border,fontSize:15},send:{width:52,height:52,borderRadius:26,alignItems:"center",justifyContent:"center",backgroundColor:theme.colors.accent},sendText:{color:theme.colors.textPrimary,fontSize:25,fontWeight:"800"},disabled:{opacity:.45},note:{marginTop:6,color:theme.colors.textSecondary,fontSize:10,textAlign:"center"},complete:{padding:theme.spacing.lg,borderTopWidth:1,borderTopColor:theme.colors.border,backgroundColor:theme.colors.surfaceRaised},completeEyebrow:{color:theme.colors.accent,fontSize:11,fontWeight:"800",letterSpacing:1},completeTitle:{marginTop:5,color:theme.colors.textPrimary,fontSize:22,fontWeight:"800"},primary:{marginTop:16,minHeight:54,borderRadius:18,alignItems:"center",justifyContent:"center",backgroundColor:theme.colors.accent},primaryText:{color:theme.colors.textPrimary,fontSize:16,fontWeight:"800"},
+  list:{padding:theme.spacing.md,paddingBottom:theme.spacing.lg},row:{marginBottom:10,alignItems:"flex-start"},rowLearner:{alignItems:"flex-end"},bubble:{maxWidth:"84%",paddingHorizontal:16,paddingVertical:12,borderRadius:18},sofiaBubble:{backgroundColor:theme.colors.surface,borderTopLeftRadius:6},learnerBubble:{backgroundColor:theme.colors.accent,borderTopRightRadius:6},message:{color:theme.colors.textPrimary,fontSize:16,lineHeight:23},composerArea:{padding:theme.spacing.md,borderTopWidth:1,borderTopColor:theme.colors.border},helpRow:{flexDirection:"row",gap:6,marginBottom:8},help:{flex:1,minHeight:34,alignItems:"center",justifyContent:"center",borderRadius:999,backgroundColor:theme.colors.surface,borderWidth:1,borderColor:theme.colors.border},helpText:{color:theme.colors.textSecondary,fontSize:10,fontWeight:"700"},notice:{padding:9,borderRadius:12,backgroundColor:theme.colors.surfaceRaised,marginBottom:8},noticeText:{color:theme.colors.textSecondary,fontSize:11,textAlign:"center"},composer:{flexDirection:"row",alignItems:"center",gap:8},mic:{width:52,height:52,borderRadius:26,alignItems:"center",justifyContent:"center",backgroundColor:theme.colors.surfaceRaised,borderWidth:1,borderColor:theme.colors.accent},micRecording:{backgroundColor:theme.colors.accent},micText:{fontSize:21,color:theme.colors.textPrimary},input:{flex:1,minHeight:52,paddingHorizontal:14,borderRadius:18,color:theme.colors.textPrimary,backgroundColor:theme.colors.surface,borderWidth:1,borderColor:theme.colors.border,fontSize:15},send:{width:52,height:52,borderRadius:26,alignItems:"center",justifyContent:"center",backgroundColor:theme.colors.accent},sendText:{color:theme.colors.textPrimary,fontSize:25,fontWeight:"800"},disabled:{opacity:.45},note:{marginTop:6,color:theme.colors.textSecondary,fontSize:10,textAlign:"center"},complete:{padding:theme.spacing.lg,borderTopWidth:1,borderTopColor:theme.colors.border,backgroundColor:theme.colors.surfaceRaised},completeEyebrow:{color:theme.colors.accent,fontSize:11,fontWeight:"800",letterSpacing:1},completeTitle:{marginTop:5,color:theme.colors.textPrimary,fontSize:22,fontWeight:"800"},saveNotice:{marginTop:10,color:theme.colors.textSecondary,fontSize:12},primary:{marginTop:16,minHeight:54,borderRadius:18,alignItems:"center",justifyContent:"center",backgroundColor:theme.colors.accent},primaryText:{color:theme.colors.textPrimary,fontSize:16,fontWeight:"800"},
 });

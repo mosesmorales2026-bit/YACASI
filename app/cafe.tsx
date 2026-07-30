@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -15,7 +14,7 @@ import {
   getGuideIntro,
 } from "../src/services/character/guide";
 import { theme } from "../src/theme/theme";
-import { useAuth } from "../src/providers/AuthProvider";
+import { useRequireAuth } from "../src/hooks/useRequireAuth";
 
 export default function CafeScreen() {
   const params = useLocalSearchParams<{
@@ -25,21 +24,9 @@ export default function CafeScreen() {
     ability?: string;
     personality?: string;
   }>();
-  const { learner, isAuthenticated, isLoading } = useAuth();
+  const { isBlocked } = useRequireAuth("/cafe", params);
 
-  useEffect(() => {
-    // Gate on isAuthenticated (set as soon as a session exists), not on
-    // learner (which needs a second async profile fetch to populate) —
-    // otherwise a freshly-created account can bounce straight back to
-    // sign-up while its profile is still loading.
-    if (isLoading || isAuthenticated) return;
-    router.replace({
-      pathname: "/auth/sign-up",
-      params: { ...params, returnTo: "/cafe" },
-    });
-  }, [isLoading, isAuthenticated]);
-
-  if (isLoading || !learner) {
+  if (isBlocked) {
     return (
       <SafeAreaView style={[styles.screen, styles.centered]}>
         <ActivityIndicator />
