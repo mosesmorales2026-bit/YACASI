@@ -3,6 +3,13 @@
 Companion to `docs/PHASE3_LIVE_SUPABASE_E2E_REPORT.md`. Answers task item 10:
 "Verify RLS and account isolation... Record the exact method and results."
 
+**Phase 3B addendum:** a follow-up pass attempted to re-verify this with two
+real, authenticated `@supabase/supabase-js` clients against a real project
+(as opposed to the SQL-layer simulation below). That attempt could not
+start — see `docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` §A/C — so the
+SQL-layer evidence below remains the most current isolation evidence
+available. Live-client isolation is still Not Testable.
+
 ## Method
 
 No real Supabase project was reachable from this audit's environment (see

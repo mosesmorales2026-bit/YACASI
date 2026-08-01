@@ -70,6 +70,10 @@ export default function SignInScreen() {
       <Pressable onPress={() => router.push("/auth/sign-up")}>
         <Text>Create an account</Text>
       </Pressable>
+
+      <Pressable onPress={() => router.push("/auth/forgot-password")}>
+        <Text>Forgot password?</Text>
+      </Pressable>
     </SafeAreaView>
   );
 }

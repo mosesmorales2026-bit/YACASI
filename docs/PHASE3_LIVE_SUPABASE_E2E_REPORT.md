@@ -9,6 +9,16 @@ Related: `docs/PHASE3_TEST_ACCOUNT_MATRIX.md`, `docs/PHASE3_RLS_VERIFICATION.md`
 `supabase/tests/` (checked-in reproducible SQL harness), `docs/PHASE2_SUPABASE_PROGRESSION_REPORT.md`
 (prior phase, code-level only, read before starting this one).
 
+**Phase 3B addendum:** a follow-up attempt to run this same verification with
+a real Supabase project from a genuinely local session was blocked before it
+could start — that session turned out to still be this same remote
+container, which cannot reach Supabase regardless of the user's local
+network. See `docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` for the full
+detail. The one concrete fix from that pass — wiring the previously-missing
+forgot-password UI to the existing `resetPassword()` service (§D of this
+report) — is real and code-level verified; the live-Supabase gap described
+below is otherwise unchanged.
+
 ## A. Why this phase ran code-level only (environment evidence)
 
 Before any code changes, three real-Supabase connection paths were attempted
@@ -269,7 +279,7 @@ changes were needed.
 | Invalid credentials | Not Testable (live), Pass (code path) | `friendlyAuthError()` maps GoTrue's real `"Invalid login credentials"` string to `"The email or password is incorrect."` — correct mapping, unexercised against a real rejection |
 | Sign out | Not Testable | `supabaseAuthProvider.signOut()` calls `supabase.auth.signOut()` and rethrows any error rather than swallowing it — correct shape, unexercised live |
 | Session restoration after restart | Not Testable | `AuthProvider`'s `supabase.auth.getSession()` + `onAuthStateChange` wiring is correct by inspection (unchanged since Phase 1/2); the SQL-layer restart-equivalent for progression data specifically was verified (item 9) |
-| Password-reset initiation | **Partial — real finding.** `supabaseAuthProvider.resetPassword(email)` exists and correctly calls `supabase.auth.resetPasswordForEmail()`, but **no screen in `app/` calls it** — grep for `resetPassword`/`forgot` across `app/` and `src/` finds it only in the service/types layer, never wired to a UI. So: the app's backend integration supports it, but a real user has no way to reach it. Logged as a new gap-register item, not fixed in this phase (adding a forgot-password screen is new UI/feature work, outside Phase 3's explicit scope) |
+| Password-reset initiation | **Fixed in Phase 3B (code-level).** `app/auth/forgot-password.tsx` now exists, linked from `/auth/sign-in`, calling the existing `supabaseAuthProvider.resetPassword(email)`. Verified: `tsc` 0 errors, route renders and navigates correctly with 0 page errors (headless Chromium). Whether a real email is actually sent/received by a real project remains **Not Testable** without a live connection — see `docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` §B |
 
 ## E. Item 6 detail — placement dashboard/Missions reflection
 

@@ -147,25 +147,63 @@ requirement marked Pass/Fail/Not Testable:
   PostgREST, `@supabase/supabase-js`), which requires an environment with
   outbound access to a real Supabase project.
 
+## Phase 3B real-Supabase client verification — blocked before it could start; one fix landed
+A follow-up attempt to run Phase 3 against a real Supabase project, this
+time supposedly from a session running locally on the user's own machine
+with real network access and a real local `.env`. Environment verification
+(this phase's own required first step) found that the session was in fact
+still the same remote, cloud-hosted container as Phase 3 — confirmed via
+hostname, container-id environment variables, and the same egress-proxy
+documentation present in Phase 3 — which cannot reach Supabase regardless
+of what network the user's own machine is on. No `.env` file and neither
+required environment variable were present in the container. Per the
+phase's own instructions, live verification was not attempted (and not
+faked) once this was confirmed. Full detail:
+`docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md`.
+
+- **Phase 3B does not pass.** No real application communication with a real
+  Supabase project occurred, and two-user RLS isolation was not verified
+  live — the phase's own explicit pass criteria.
+- One genuinely network-independent fix from Phase 3's findings was
+  completed and verified: `app/auth/forgot-password.tsx` now exists,
+  linked from `/auth/sign-in`, wired to the already-existing
+  `supabaseAuthProvider.resetPassword()`. Re-verified clean: `tsc
+  --noEmit` (0 errors), `npx jest` (33/33), `npx expo export` (web), and a
+  14-route Playwright regression (0 page errors, including the new route).
+- Everything else Phase 3B asked for (live migration apply, real auth
+  responses, live placement/mission/persistence/RLS/failure-path
+  verification against a real project, Android/iOS launch) is **Not
+  Testable** from this container and remains open.
+- Branch: `claude/yacasi-phase3b-real-supabase`, built on top of Phase 3's
+  `claude/yacasi-technical-audit-mxkg8g`.
+
 ## Current decision
 Architecture, planning, Phase 0 build stabilization, Phase 1 core-journey
 wiring, Phase 2 Supabase progression integration, and Phase 3 SQL-layer/RLS
 verification are complete. The schema, triggers, RLS policies, and app-level
-upsert logic have all been proven correct against real Postgres. None of it
-has ever been executed against a live Supabase project's GoTrue/PostgREST/
-client-SDK stack — that remains the single largest open gap, blocked by this
-audit environment's network policy, not by any known code defect. Production
-implementation (real AI/speech/billing integration, remote push, offline
-sync transport, native on-device verification) and everything after it —
-testing, deployment, store submission, and launch — remain incomplete.
+upsert logic have all been proven correct against real Postgres, and the
+one code-level gap Phase 3 found (missing password-reset UI) is now closed.
+None of this has ever been executed against a live Supabase project's
+GoTrue/PostgREST/client-SDK stack — that remains the single largest open
+gap, blocked by this remote container's network policy, not by any known
+code defect, and a second attempt (Phase 3B) to close it from what was
+believed to be a local session found that session was still this same
+remote container. Production implementation (real AI/speech/billing
+integration, remote push, offline sync transport, native on-device
+verification) and everything after it — testing, deployment, store
+submission, and launch — remain incomplete.
 
 ## Next phase
-Re-run `docs/PHASE3_LIVE_SUPABASE_E2E_REPORT.md`'s checklist from an
-environment with outbound access to a real Supabase project (or a
-self-hosted Supabase reachable from this environment) to close the one
-remaining gap: live GoTrue/PostgREST/client-SDK verification. The
-`supabase/tests/` SQL harness and the Jest suite are both already written
-and reusable for that pass. Then continue with the unresolved production
-epics identified in `docs/IMPLEMENTATION_GAP_REGISTER.md` and
+Re-run `docs/PHASE3_LIVE_SUPABASE_E2E_REPORT.md`'s checklist — or the fuller
+`docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` checklist — from a session
+verified to actually be local (not just believed to be): confirm hostname/
+OS/environment variables do not show a remote-container signature before
+trusting network reachability. That session needs outbound access to a real
+Supabase project and the real project's `EXPO_PUBLIC_SUPABASE_URL`/
+`EXPO_PUBLIC_SUPABASE_ANON_KEY` in its local `.env`. The `supabase/tests/`
+SQL harness and the Jest suite are both already written and reusable for
+that pass; the forgot-password UI fix is already merged and does not need
+to be redone. Then continue with the unresolved production epics identified
+in `docs/IMPLEMENTATION_GAP_REGISTER.md` and
 `docs/RECOMMENDED_BUILD_STRATEGY.md`. Do not begin AI, speech, billing, or
 design work until the live-backend verification milestone passes.
