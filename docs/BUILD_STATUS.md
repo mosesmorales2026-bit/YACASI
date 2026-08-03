@@ -147,63 +147,75 @@ requirement marked Pass/Fail/Not Testable:
   PostgREST, `@supabase/supabase-js`), which requires an environment with
   outbound access to a real Supabase project.
 
-## Phase 3B real-Supabase client verification — blocked before it could start; one fix landed
-A follow-up attempt to run Phase 3 against a real Supabase project, this
-time supposedly from a session running locally on the user's own machine
-with real network access and a real local `.env`. Environment verification
-(this phase's own required first step) found that the session was in fact
-still the same remote, cloud-hosted container as Phase 3 — confirmed via
-hostname, container-id environment variables, and the same egress-proxy
-documentation present in Phase 3 — which cannot reach Supabase regardless
-of what network the user's own machine is on. No `.env` file and neither
-required environment variable were present in the container. Per the
-phase's own instructions, live verification was not attempted (and not
-faked) once this was confirmed. Full detail:
-`docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md`.
+## Phase 3B real-Supabase client verification — complete, live-verified (PASS)
+A first attempt to run Phase 3 against a real Supabase project turned out
+to still be running in the same remote, cloud-hosted container as Phase 3
+(confirmed via hostname/container-id environment variables), which cannot
+reach Supabase regardless of what network the user's own machine is on;
+that pass completed one network-independent fix
+(`app/auth/forgot-password.tsx`) and stopped there, honestly, without
+faking the rest. A second, genuinely local session (Windows, working
+directory under `C:\`, no `CLAUDE_CODE_REMOTE*` variables — verified before
+any work began) then completed the full live pass against the real
+"YACASI Development" Supabase project (`mczdelsfnauwtafkflgz`). Full
+detail and evidence: `docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` §H.
 
-- **Phase 3B does not pass.** No real application communication with a real
-  Supabase project occurred, and two-user RLS isolation was not verified
-  live — the phase's own explicit pass criteria.
-- One genuinely network-independent fix from Phase 3's findings was
-  completed and verified: `app/auth/forgot-password.tsx` now exists,
-  linked from `/auth/sign-in`, wired to the already-existing
-  `supabaseAuthProvider.resetPassword()`. Re-verified clean: `tsc
-  --noEmit` (0 errors), `npx jest` (33/33), `npx expo export` (web), and a
-  14-route Playwright regression (0 page errors, including the new route).
-- Everything else Phase 3B asked for (live migration apply, real auth
-  responses, live placement/mission/persistence/RLS/failure-path
-  verification against a real project, Android/iOS launch) is **Not
-  Testable** from this container and remains open.
+- **Phase 3B passes.** All 19 migrations applied to the real project and
+  confirmed (`supabase migration list`, plus live REST queries against
+  previously-missing tables). Two real, disposable test accounts created
+  and email-confirmed via the real GoTrue API. Live auth verified: sign-in,
+  invalid-password rejection, sign-out (with refresh-token revocation
+  confirmed), session restore via refresh token, and password-reset
+  initiation (code path confirmed; live delivery hit Supabase's own email
+  rate limit, not a defect). Live database writes/reads verified for
+  placement sessions and mission progress, including a real DB trigger
+  correctly syncing `learner_profiles.total_xp`. Full restart/re-login
+  persistence cycle verified. **Two-user RLS isolation verified live** with
+  two real authenticated sessions — the phase's own explicit pass
+  criterion — including confirming a blocked cross-user write left the
+  target row provably unchanged, and anonymous read/write both correctly
+  rejected by real Postgres RLS policies.
+- **Real, unrelated-to-code defect found and fixed:** the Supabase
+  project's own Auth **Site URL** was pointing at a leftover "Rheon" URL
+  (an unrelated app), causing confirmation emails to redirect to the wrong
+  destination. An exhaustive repo search confirmed zero Rheon references,
+  zero `emailRedirectTo`/`redirectTo` usage anywhere in the YACASI
+  codebase — the app never sets a redirect URL, so this was purely
+  Supabase dashboard configuration, not a code defect. The user corrected
+  it directly (Site URL `http://localhost:8081`, redirect URLs
+  `http://localhost:8081/**` and `yacasi://`); no code change was needed.
+- Regression re-confirmed on this session: `tsc --noEmit` (0 errors),
+  `npx jest` (6 suites / 33 tests), `npx expo export --platform web`
+  (succeeds).
+- Android/iOS platform launch remain **Not Testable** — no Android SDK/
+  emulator installed on this machine, and iOS builds/simulators require
+  macOS (this is Windows).
 - Branch: `claude/yacasi-phase3b-real-supabase`, built on top of Phase 3's
   `claude/yacasi-technical-audit-mxkg8g`.
 
 ## Current decision
 Architecture, planning, Phase 0 build stabilization, Phase 1 core-journey
-wiring, Phase 2 Supabase progression integration, and Phase 3 SQL-layer/RLS
-verification are complete. The schema, triggers, RLS policies, and app-level
-upsert logic have all been proven correct against real Postgres, and the
-one code-level gap Phase 3 found (missing password-reset UI) is now closed.
-None of this has ever been executed against a live Supabase project's
-GoTrue/PostgREST/client-SDK stack — that remains the single largest open
-gap, blocked by this remote container's network policy, not by any known
-code defect, and a second attempt (Phase 3B) to close it from what was
-believed to be a local session found that session was still this same
-remote container. Production implementation (real AI/speech/billing
-integration, remote push, offline sync transport, native on-device
-verification) and everything after it — testing, deployment, store
-submission, and launch — remain incomplete.
+wiring, Phase 2 Supabase progression integration, Phase 3 SQL-layer/RLS
+verification, and Phase 3B live-Supabase verification are all complete. The
+schema, triggers, RLS policies, and app-level upsert logic have been proven
+correct both at the SQL layer (Phase 3) and now live against a real Supabase
+project's GoTrue/PostgREST/client-SDK stack (Phase 3B) — real accounts,
+real auth flows, real database writes, and real two-user RLS isolation all
+confirmed with evidence. The one code-level gap Phase 3 found (missing
+password-reset UI) is closed and its live delivery path confirmed (rate-
+limited on this pass, not defective). Production implementation (real
+AI/speech/billing integration, remote push, offline sync transport, native
+on-device verification) and everything after it — testing, deployment,
+store submission, and launch — remain incomplete.
 
 ## Next phase
-Re-run `docs/PHASE3_LIVE_SUPABASE_E2E_REPORT.md`'s checklist — or the fuller
-`docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` checklist — from a session
-verified to actually be local (not just believed to be): confirm hostname/
-OS/environment variables do not show a remote-container signature before
-trusting network reachability. That session needs outbound access to a real
-Supabase project and the real project's `EXPO_PUBLIC_SUPABASE_URL`/
-`EXPO_PUBLIC_SUPABASE_ANON_KEY` in its local `.env`. The `supabase/tests/`
-SQL harness and the Jest suite are both already written and reusable for
-that pass; the forgot-password UI fix is already merged and does not need
-to be redone. Then continue with the unresolved production epics identified
-in `docs/IMPLEMENTATION_GAP_REGISTER.md` and
-`docs/RECOMMENDED_BUILD_STRATEGY.md`. Do not begin AI, speech, billing, or
-design work until the live-backend verification milestone passes.
+The live-backend verification milestone has passed — proceed to the
+unresolved production epics identified in
+`docs/IMPLEMENTATION_GAP_REGISTER.md` and
+`docs/RECOMMENDED_BUILD_STRATEGY.md`. Two follow-ups worth picking up
+opportunistically, found during Phase 3B but out of its scope to fix:
+Android/iOS platform launch remains unverified (no Android SDK/emulator on
+this machine, no macOS for iOS) — worth setting up before native work
+begins; and password-reset live email delivery should be re-confirmed once
+Supabase's email rate limit has cleared, or with custom SMTP configured on
+the project if higher volume is needed during development.

@@ -3,12 +3,24 @@
 Companion to `docs/PHASE3_LIVE_SUPABASE_E2E_REPORT.md`. Answers task item 10:
 "Verify RLS and account isolation... Record the exact method and results."
 
-**Phase 3B addendum:** a follow-up pass attempted to re-verify this with two
-real, authenticated `@supabase/supabase-js` clients against a real project
-(as opposed to the SQL-layer simulation below). That attempt could not
-start — see `docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` §A/C — so the
-SQL-layer evidence below remains the most current isolation evidence
-available. Live-client isolation is still Not Testable.
+**Phase 3B addendum — live isolation now verified.** A first follow-up pass
+attempted to re-verify this with two real, authenticated clients against a
+real project but could not start (see
+`docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` §A/C for that history). A
+second, genuinely local session completed it: two real confirmed Supabase
+accounts (User A/B) each wrote their own `mission_progress` row for the
+same `mission_id`, then cross-user access was tested directly over the
+live REST API (not simulated) — each user's unfiltered query returned only
+their own row; User A's explicit query for User B's `learner_id` and PATCH
+attempt against User B's row both returned `200`/`[]` (zero rows visible
+or modified, re-confirmed by re-reading User B's row unchanged as User B);
+User A's read of User B's `learner_profiles` row returned `[]`; anonymous
+read returned `[]` and anonymous write was rejected with a real Postgres
+`42501` RLS-violation error. Full detail:
+`docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` §H. The SQL-layer evidence
+below remains valid as the policy-correctness proof; the live pass above is
+now the evidence that PostgREST enforces it exactly the same way in
+practice.
 
 ## Method
 

@@ -9,15 +9,21 @@ Related: `docs/PHASE3_TEST_ACCOUNT_MATRIX.md`, `docs/PHASE3_RLS_VERIFICATION.md`
 `supabase/tests/` (checked-in reproducible SQL harness), `docs/PHASE2_SUPABASE_PROGRESSION_REPORT.md`
 (prior phase, code-level only, read before starting this one).
 
-**Phase 3B addendum:** a follow-up attempt to run this same verification with
-a real Supabase project from a genuinely local session was blocked before it
-could start — that session turned out to still be this same remote
-container, which cannot reach Supabase regardless of the user's local
-network. See `docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` for the full
-detail. The one concrete fix from that pass — wiring the previously-missing
-forgot-password UI to the existing `resetPassword()` service (§D of this
-report) — is real and code-level verified; the live-Supabase gap described
-below is otherwise unchanged.
+**Phase 3B addendum — the live-Supabase gap is now closed.** A first
+follow-up attempt to run this same verification with a real Supabase
+project from a genuinely local session was blocked before it could start —
+that session turned out to still be a remote container. See
+`docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` §A–G for that history. A
+second, genuinely local session then completed it for real: all 19
+migrations applied to the real "YACASI Development" project, two real
+confirmed accounts, live sign-in/sign-out/session-restore, live database
+writes for placement and mission progress (including a real trigger
+syncing `total_xp`), full restart/re-login persistence, and two-user RLS
+isolation verified live over the real REST API — see
+`docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` §H for full evidence. The
+code-level analysis below (§A–P) remains accurate as the reasoning behind
+the implementation; §H is the live confirmation that it behaves the same
+way against the real backend.
 
 ## A. Why this phase ran code-level only (environment evidence)
 
