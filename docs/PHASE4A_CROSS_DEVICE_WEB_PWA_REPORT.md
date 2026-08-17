@@ -11,7 +11,44 @@ live-Supabase-dependent items are **Not Testable** here for that reason, not
 because of any defect. Everything achievable without a live connection —
 which is most of this phase's scope — was verified for real, not assumed.
 
-## Summary of what changed
+## Continuation pass — status and how to read this report
+
+A follow-up request asked this branch to be continued from "the real local
+Windows environment that previously completed Phase 3B." Per that request's
+own item 1 ("verify this is the real local Windows environment"), this was
+checked the same way Phase 3B's local-session claim was checked, and the
+result is the same: **this chat is still bound to the remote container**
+(`hostname` → `vm`, Linux, `whoami` → `root`, the full `CLAUDE_CODE_REMOTE*`
+variable set present, `curl https://mczdelsfnauwtafkflgz.supabase.co/` →
+`CONNECT tunnel failed, response 403`, no `.env` anywhere). Being on a local
+network on your own machine does not change what this specific chat session
+can reach — a genuinely local Claude Code session, run directly in a
+terminal on that machine, is required for the live-Supabase items, exactly
+as it was for Phase 3B.
+
+**What this continuation pass could and did do**, entirely within this
+remote container: resolved the High-priority missing-configuration crash
+(§3a below — item 2 of the continuation request), re-verified responsive
+behavior and the full regression suite against that fix, and updated this
+documentation. **What it could not do**: enable/verify the live static-PWA
+path against real credentials, the live Supabase journey, or actual
+cross-device continuity — all genuinely require the local environment. See
+§10 (updated) for the complete, current Pass/Fail/Not-Testable picture, and
+§11 for exact next steps.
+
+Throughout this report, evidence is labeled as one of three kinds, per this
+continuation request's own instruction to distinguish them:
+- **[Remote structural]** — verified in this container: code correctness,
+  builds, exports, headless-browser rendering, unit tests. Real evidence,
+  but never against a live Supabase project.
+- **[Local live-Supabase]** — would need to be verified from a genuinely
+  local session with real credentials and network access (like Phase 3B's
+  completed pass). Not done in this continuation.
+- **[Actual device]** — would need a human opening the app on a real,
+  separate device/browser. Not done in this continuation; exact steps are
+  provided where relevant (§4 original report, unchanged).
+
+## Summary of what changed (original pass)
 
 1. Added a checked-in, on-brand PWA icon set (`assets/images/`, `public/`)
    generated programmatically from the app's own existing theme tokens and
@@ -234,18 +271,90 @@ history, masking the crash in every prior check that didn't explicitly
 clear the cache. Clearing `/tmp/metro-cache`, `node_modules/.cache`, and
 `.expo` before building reproduces the crash reliably and consistently.
 
-**This was not fixed in this phase** — `src/config/env.ts`'s hard,
-synchronous throw is intentional, pre-existing app design (fail loudly
-rather than silently misbehave with no backend configured), and changing
-it to fail gracefully (e.g., an in-app "not configured" screen instead of
-a blank crash) is a real, valuable repair but is a broader change than
-"minimum safe PWA configuration" — touching app-wide startup/error-boundary
-behavior, not web/PWA/responsive scope specifically. **Logged as a
-High-priority gap-register item** with full repro steps, because it means:
-any real deployment (Vercel preview branch, a teammate's fresh clone) that
-forgets to configure the two `EXPO_PUBLIC_SUPABASE_*` variables will get a
-silently blank, crashed app with no on-page explanation, not a helpful
-error. See `docs/IMPLEMENTATION_GAP_REGISTER.md`.
+**Was not fixed in the original pass** for the reasons stated at the time
+(broader than minimum PWA config). **Fixed in the continuation pass — see
+§4a.**
+
+## 4a. Missing-configuration crash — fixed (continuation pass)
+
+**[Remote structural]** Resolves the High-priority finding above.
+
+**Root cause, restated precisely:** `src/config/env.ts` threw synchronously
+at module-evaluation time — before React ever gets a chance to render —
+whenever either Supabase env var was missing. Because `env.ts` is imported
+transitively from `app/_layout.tsx` (via `AppProviders` → `AuthProvider` →
+`src/services/supabase/client.ts`), this happens during the app's very
+first bundle evaluation, on every platform, for every route. A React error
+boundary cannot catch this class of error — the throw happens before any
+component tree exists to wrap.
+
+**Fix — three small, additive files, one one-line edit:**
+
+1. **`src/config/env.ts` (rewritten, not throwing).** Now exports
+   `isSupabaseConfigured: boolean` (true only when both vars are present
+   and non-empty) and `env` with syntactically-valid, unreachable
+   placeholder values (`https://not-configured.invalid` /
+   `not-configured`, using the RFC 2606 `.invalid` reserved TLD) when
+   unconfigured — chosen specifically so `createClient()` itself cannot
+   throw on construction from an empty/malformed URL. These placeholders
+   are never used for a real request; see point 2.
+2. **`src/providers/ConfigurationGate.tsx` (new).** A single small
+   component: if `isSupabaseConfigured`, renders `children` unchanged (a
+   real learner using a properly configured build sees zero difference —
+   not even an extra render, since the gate is a plain conditional, not a
+   loading state). If not configured, renders a themed
+   `ConfigurationErrorScreen` instead — dark background matching the rest
+   of the app (`src/theme/theme.ts` tokens, not the unstyled-white pattern
+   flagged elsewhere in this report), a plain-language explanation, and a
+   developer-facing hint naming the two required env var names (not their
+   values — nothing secret is ever displayed).
+3. **`app/_layout.tsx` (one-line wrap).** `ConfigurationGate` now wraps
+   `AppProviders` at the very root, so when unconfigured, `AuthProvider`
+   (and therefore every Supabase-backed repository, and any auth flow)
+   never mounts at all. This is stronger than "auth is not bypassed" — no
+   auth flow is even reachable; there is nothing to bypass.
+
+**Verification:**
+- `npx tsc --noEmit` → 0 errors.
+- **New test suite**, `src/config/__tests__/env.test.ts` (8 tests): covers
+  `isSupabaseConfigured` for every combination of missing/empty/present env
+  vars, confirms the module never throws on import in any of those cases,
+  and confirms the placeholder URL is always a syntactically valid URL. A
+  parallel render-test for `ConfigurationGate` itself (using
+  `react-test-renderer`) was attempted but abandoned: rendering real
+  `react-native` primitives in Jest requires the full `jest-expo` Babel/
+  Flow-transform stack, which this project deliberately doesn't have (see
+  `docs/IMPLEMENTATION_GAP_REGISTER.md` §A) — adding it for one component
+  was judged disproportionate to "smallest appropriate" scope and risked
+  destabilizing the existing, working Jest setup. `ConfigurationGate`'s own
+  logic is a two-line conditional with no branching beyond what
+  `env.test.ts` already covers at the source; its real-browser behavior
+  was instead verified end-to-end below.
+- **`npx jest`** → 7 suites / 41 tests, all passing (33 previous + 8 new).
+- **Real, uncached export + headless-browser verification**, both states:
+  - **No `.env` at all** (this container's actual default): `expo export
+    --platform web` still succeeds (exit 0). Serving that export and
+    visiting `/`, `/auth/sign-in`, `/missions`, and 10 other routes:
+    **every route now shows the themed "YACASI isn't available right now"
+    screen, with zero page errors** (previously: an uncaught exception on
+    every route). Screenshot evidence captured. No Supabase URL, key, or
+    any credential-shaped string appears anywhere in the rendered page.
+  - **Placeholder-but-present env vars** (structural-only, temporary,
+    never committed): the full 60-check responsive sweep from §2 was
+    re-run against a fresh export built after this fix — **60/60 pass, 0
+    overflow, 0 page errors**, identical to before the fix. Confirms the
+    fix changes nothing for a properly configured build.
+- Native: `expo export --platform ios` and `--platform android` both
+  still succeed unconditionally (unaffected — `ConfigurationGate` is a
+  plain React conditional evaluated at runtime, not a build-time gate, and
+  `isSupabaseConfigured` being `false` on a misconfigured native build now
+  produces the same graceful screen instead of a native crash, which is a
+  strict improvement, not a weakening).
+
+**Still true, unchanged:** real Supabase authentication and progression
+sync are only exercised when `isSupabaseConfigured` is `true`, i.e. real
+credentials are present — this fix changes nothing about how Supabase
+itself is used once configured, only what happens before that point.
 
 ## 5. Multi-device continuity architecture
 
@@ -355,25 +464,26 @@ not to publish without asking first.
 |---|---|
 | `npm install` | **Pass** — 0 install-blocking errors |
 | `npx tsc --noEmit` | **Pass** — 0 errors |
-| `npx jest` | **Pass** — 6 suites / 33 tests, unchanged from Phase 3 |
+| `npx jest` | **Pass** — 7 suites / 41 tests (was 6/33; +1 suite / +8 tests from §4a's `env.test.ts`) |
 | `npx expo export --platform web` (committed config, no env vars) | **Pass** — succeeds unconditionally (§3b's deliberate choice) |
 | `npx expo export --platform ios` | **Pass** |
 | `npx expo export --platform android` | **Pass** |
-| Route regression (Playwright, 10 routes × 6 viewports = 60 checks) | **Pass with valid-shaped env vars present** (0 overflow, 0 errors) — **Fails with none present** (§4's finding, pre-existing, not introduced here) |
+| Route regression (Playwright, 10 routes × 6 viewports = 60 checks) | **Pass with valid-shaped env vars present** (0 overflow, 0 errors) — **Pass with none present too, after §4a's fix** (previously failed; every route now shows the graceful configuration screen with 0 page errors) |
 | `npm run validate:*` legacy scripts | Not run — consistent with Phases 0–3's documented reasoning (`docs/IMPLEMENTATION_GAP_REGISTER.md` §K): file-existence/string checks only, not real regression evidence |
 
 ## 9. Requirement-by-requirement Pass/Fail/Not Testable
 
 | # | Requirement | Result |
 |---|---|---|
-| 1 | Audit current web capability | **Pass** — §1 |
-| 2 | Cross-device responsive behavior (no overflow, reachable buttons, readable text, forms fit, keyboard/input, scrolling, nav adapts, modals fit, loading/error visible) | **Pass** — §2 (60/60 checks; keyboard/input is a code-inspection-only finding, not device-verified) |
-| 3 | PWA capability (manifest, name/icon, standalone, theme/background, installability) | **Pass** (structurally verified and working; not enabled by default — §3b) / **Not Testable** for real-device install behavior |
-| 4 | Live Supabase journey | **Not Testable** — §4 (environment-blocked, same as Phase 3/3B) |
-| 5 | Multi-device continuity | **Pass** (architecture, by code inspection) / **Not Testable** (live, needs a reachable project) — §5 |
-| 6 | Local and hosted testing path | **Pass** — §6 (documented; nothing deployed) |
-| 7 | Native compatibility | **Pass** — §7 |
-| 8 | Testing (install/tsc/jest/export/regression) | **Pass** — §8 |
+| 1 | Audit current web capability | **Pass [Remote structural]** — §1 |
+| 2 | Cross-device responsive behavior (no overflow, reachable buttons, readable text, forms fit, keyboard/input, scrolling, nav adapts, modals fit, loading/error visible) | **Pass [Remote structural]** — §2, re-confirmed post-fix (60/60 checks; keyboard/input is a code-inspection-only finding, not device-verified) |
+| 3 | PWA capability (manifest, name/icon, standalone, theme/background, installability) | **Pass [Remote structural]** (working end-to-end when tested with placeholder credentials; not enabled by default — §3b, unresolved: enabling it for real still needs a local session with real credentials at build time — see §11) / **Not Testable [Actual device]** for real install behavior |
+| 4 | Live Supabase journey | **Not Testable [Local live-Supabase]** — §4 (environment-blocked, same as Phase 3/3B) |
+| 4a | Missing-configuration failure handling | **Pass [Remote structural]** — §4a, fixed and verified this pass |
+| 5 | Multi-device continuity | **Pass [Remote structural]** (architecture, by code inspection) / **Not Testable [Actual device]** (real two-device evidence — §5's exact steps, unchanged, still needed) |
+| 6 | Local and hosted testing path | **Pass [Remote structural]** — §6 (documented; nothing deployed) |
+| 7 | Native compatibility | **Pass [Remote structural]** — §7, re-confirmed post-fix |
+| 8 | Testing (install/tsc/jest/export/regression) | **Pass [Remote structural]** — §8 |
 | 9 | Documentation | **Pass** — this report, plus gap register and `BUILD_STATUS.md` updates |
 | 10 | Completion criteria | See below |
 
@@ -381,18 +491,35 @@ not to publish without asking first.
 
 | Criterion | Status |
 |---|---|
-| YACASI web build succeeds | **Pass** — unconditionally, in the committed config |
-| Real Supabase authentication works | **Not Testable** (environment-blocked) |
-| Real progression loads and persists | **Not Testable** (environment-blocked) |
-| Phone-sized browser layout is usable | **Pass** |
-| Tablet-sized layout is usable | **Pass** |
-| Laptop/desktop layout is usable | **Pass** |
-| No route crashes occur | **Pass, conditional on env vars being configured** — see §4's important caveat: with zero Supabase env vars, every route currently crashes at runtime (pre-existing, not introduced by this phase, newly surfaced by clearing a stale cache) |
-| Web changes do not break native export/configuration | **Pass** — §7 |
+| YACASI web build succeeds | **Pass [Remote structural]** — unconditionally, in the committed config |
+| Real Supabase authentication works | **Not Testable [Local live-Supabase]** (environment-blocked) |
+| Real progression loads and persists | **Not Testable [Local live-Supabase]** (environment-blocked) |
+| Phone-sized browser layout is usable | **Pass [Remote structural]** |
+| Tablet-sized layout is usable | **Pass [Remote structural]** |
+| Laptop/desktop layout is usable | **Pass [Remote structural]** |
+| No route crashes occur | **Pass [Remote structural]** — fixed in §4a: with zero Supabase env vars, every route now shows a graceful configuration screen (0 page errors), not a crash. Verified with and without env vars present. |
+| Web changes do not break native export/configuration | **Pass [Remote structural]** — §7 |
 | Installability/PWA status documented accurately | **Pass** — §3c |
+| Real second-device continuity evidence | **Not Testable [Actual device]** — §5, exact steps provided, requires a human on real/separate devices |
 
-**Overall: Phase 4A's web/PWA/responsive/native scope is complete and
-verified. The live-Supabase items remain Not Testable in this environment**
-(unchanged root cause from Phase 3/3B), and one serious pre-existing issue
-(§4) was surfaced and documented, not fixed, as it exceeds this phase's
-minimal-configuration mandate.
+**Overall, after this continuation pass: everything achievable without a
+genuinely local, network-connected session is now complete, including the
+one item that was explicitly asked to be resolved (§4a's missing-config
+crash — now fixed and tested, not just documented). What remains — live
+Supabase auth/progression, enabling the static PWA path against real
+credentials, and real two-device evidence — requires the same kind of local
+session that completed Phase 3B. See §11.**
+
+## 11. Exact next steps (for a genuinely local session)
+
+Everything below needs a session verified to actually be local — check
+`hostname`/`uname`/`whoami` and the absence of any `CLAUDE_CODE_REMOTE*`
+environment variable before trusting network reachability, the same check
+this report opens with.
+
+1. `git fetch origin && git checkout claude/yacasi-phase4a-cross-device-web && git pull` — this branch now has the missing-config fix (§4a) and does not need it redone.
+2. Confirm the real local `.env` is present (already reported present, gitignored, from Phase 3B).
+3. **Item 3 (enable the real PWA path):** decide whether every environment that will run `expo export --platform web` for this project (this machine, and any CI/Vercel build) is guaranteed to have `EXPO_PUBLIC_SUPABASE_URL`/`EXPO_PUBLIC_SUPABASE_ANON_KEY` configured. If yes, set `web.output: "static"` in `app.config.ts` (§3b has the exact line, already drafted as a comment) and re-run `expo export --platform web` — §3's structural verification already confirmed this works once credentials are present; this step is just re-confirming it against the *real* project rather than placeholder values, and checking the resulting manifest/icons/routes for real.
+4. **Item 4 (live Supabase journey):** sign in, session-restore, placement, missions, mission completion, XP, streak, achievements, sign-out/sign-in persistence — all against the real "YACASI Development" project, using the real web build (not just native, which Phase 3B already covered).
+5. **Item 5 (real cross-device continuity):** follow §5's exact steps with two real browser profiles or devices signed into the same test account.
+6. Update this report's §4, §5, and the completion checklist with real Pass/Fail evidence for those items specifically — everything else in this report should not need to change.

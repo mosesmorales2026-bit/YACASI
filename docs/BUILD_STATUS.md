@@ -212,13 +212,17 @@ Full detail and evidence: `docs/PHASE4A_CROSS_DEVICE_WEB_PWA_REPORT.md`.
   prerendering (`window is not defined`) regardless of credential validity.
   Fixed with a `window`-gated storage adapter, provably a no-op for real
   browser and native runtime.
-- **Found, documented, did not fix (High priority):** with zero Supabase
-  env vars configured, the exported web app throws an uncaught exception on
-  *every* route at runtime — not a graceful error, a blank crashed page.
-  This was masked in every prior phase's "0 page errors" evidence by a
-  stale Metro build cache; clearing the cache reproduces it reliably. Any
-  real deployment that forgets to configure
-  `EXPO_PUBLIC_SUPABASE_URL`/`_ANON_KEY` will hit this.
+- **Found (High priority), then fixed in a continuation pass:** with zero
+  Supabase env vars configured, the exported web app used to throw an
+  uncaught exception on *every* route at runtime — a blank crashed page,
+  not a graceful error. Fixed: `src/config/env.ts` no longer throws on
+  import; a new `ConfigurationGate` component wraps the app root and shows
+  a themed "isn't available right now" screen instead of ever mounting
+  auth/Supabase-dependent code when unconfigured. Verified with and
+  without env vars present; 8 new tests added
+  (`src/config/__tests__/env.test.ts`); native and the responsive suite
+  re-confirmed unaffected. See the continuation section of
+  `docs/PHASE4A_CROSS_DEVICE_WEB_PWA_REPORT.md` §4a.
 - Multi-device continuity confirmed architecturally (all core progression
   is Supabase-backed with zero local-storage fallback for authenticated
   users) but not live-tested — needs a reachable project. Exact steps for
@@ -229,10 +233,14 @@ Full detail and evidence: `docs/PHASE4A_CROSS_DEVICE_WEB_PWA_REPORT.md`.
   `--platform android` both succeed, `app.config.ts`'s `ios`/`android`
   sections are untouched (diff-verified).
 - Re-verified clean: `npm install`, `npx tsc --noEmit` (0 errors), `npx
-  jest` (33/33).
+  jest` (7 suites / 41 tests, up from 6/33 after the fix above).
 - **Live Supabase journey, real second-device test: Not Testable** — this
   session's container still has no `.env` and no network reachability to
-  `*.supabase.co` (same root cause as Phase 3/3B).
+  `*.supabase.co` (same root cause as Phase 3/3B). A continuation attempt,
+  believed to be from the local Windows session that completed Phase 3B,
+  turned out — checked the same way, same result — to still be this same
+  remote container; being on a local network doesn't change what this
+  particular chat session can reach.
 - New minor findings logged: the three auth screens render unthemed
   (white background) while the rest of the app is dark-themed; forms lack
   `KeyboardAvoidingView`.
@@ -245,24 +253,28 @@ web/PWA hardening are all complete. The schema, triggers, RLS policies, and
 app-level upsert logic have been proven correct at the SQL layer (Phase 3)
 and live (Phase 3B); the web build is now responsive across phone/tablet/
 laptop/desktop, has real (if not-yet-enabled-by-default) PWA installability,
-and native export remains unaffected. One serious, previously-masked defect
-(blank crash with no Supabase env vars) was surfaced and documented as a
-priority fix. Production implementation (real AI/speech/billing
+native export remains unaffected, and the one serious defect Phase 4A
+surfaced (blank crash with no Supabase env vars) is now fixed and tested,
+not just documented. Production implementation (real AI/speech/billing
 integration, remote push, offline sync transport, native on-device
 verification) and everything after it — testing, deployment, store
 submission, and launch — remain incomplete.
 
 ## Next phase
-Two things worth prioritizing before Phase 4B: (1) fix the blank-crash-on-
-misconfiguration issue found in Phase 4A (`docs/IMPLEMENTATION_GAP_REGISTER.md`
-§L) — a real error boundary/configuration screen, not a code-comment fix;
-(2) get this project's live-Supabase verification (Phase 3B) and this
-phase's live/native items re-confirmed from an environment with real
-network access and real credentials, since this container remains
-permanently blocked from `*.supabase.co`. Two follow-ups from Phase 3B
-still open: Android/iOS platform launch remains unverified (no Android
-SDK/emulator, no macOS for iOS); password-reset live email delivery should
-be re-confirmed once Supabase's email rate limit has cleared. Then proceed
+Everything achievable without a genuinely local, network-connected session
+is done. What's left needs that exact kind of session (the one that
+completed Phase 3B) run directly on the target machine, verified as local
+before trusting it (hostname/OS/absence of `CLAUDE_CODE_REMOTE*` env vars —
+this has now been asked for and turned out to still be the remote container
+twice): (1) decide whether to enable the tested-and-working static PWA path
+against real build-time credentials; (2) run Phase 4A's live Supabase
+journey (sign-in, placement, missions, XP, streak, achievements,
+persistence) against the real web build, not just native; (3) capture real
+two-device continuity evidence per the Phase 4A report §5's exact steps.
+Two follow-ups from Phase 3B still open: Android/iOS platform launch
+remains unverified (no Android SDK/emulator, no macOS for iOS);
+password-reset live email delivery should be re-confirmed once Supabase's
+email rate limit has cleared. Then proceed
 to the unresolved production epics in `docs/IMPLEMENTATION_GAP_REGISTER.md`
 and `docs/RECOMMENDED_BUILD_STRATEGY.md`. Do not begin AI, speech, billing,
 or design work — and do not begin Phase 4B — until explicitly instructed.
