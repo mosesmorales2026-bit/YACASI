@@ -193,29 +193,76 @@ detail and evidence: `docs/PHASE3B_REAL_SUPABASE_CLIENT_REPORT.md` §H.
 - Branch: `claude/yacasi-phase3b-real-supabase`, built on top of Phase 3's
   `claude/yacasi-technical-audit-mxkg8g`.
 
+## Phase 4A cross-device web/PWA core journey — complete (web/PWA/native scope); live items Not Testable (environment-blocked)
+Verified and hardened the web/PWA experience without abandoning native.
+Full detail and evidence: `docs/PHASE4A_CROSS_DEVICE_WEB_PWA_REPORT.md`.
+
+- Responsive layout audited across 6 viewport sizes (360px–1920px) × 10
+  core-journey routes: 0 horizontal overflow, 0 page errors, once Supabase
+  env vars are configured (see next finding for why that caveat matters).
+- Added real PWA support: on-brand icon set (generated from the app's own
+  existing theme tokens, not a new design), `public/manifest.webmanifest`,
+  and `app/+html.tsx` (manifest link, favicon, theme-color, Apple-specific
+  meta tags). Verified end-to-end (manifest + all tags present, 70+ routes
+  prerender with 0 crashes) using temporary placeholder credentials, never
+  committed. Left disabled by default (`web.output` unset) because it
+  requires real Supabase credentials at every web export's build time —
+  documented exactly how and when to flip it on.
+- **Fixed a real bug:** the Supabase client crashed under Node-based static
+  prerendering (`window is not defined`) regardless of credential validity.
+  Fixed with a `window`-gated storage adapter, provably a no-op for real
+  browser and native runtime.
+- **Found, documented, did not fix (High priority):** with zero Supabase
+  env vars configured, the exported web app throws an uncaught exception on
+  *every* route at runtime — not a graceful error, a blank crashed page.
+  This was masked in every prior phase's "0 page errors" evidence by a
+  stale Metro build cache; clearing the cache reproduces it reliably. Any
+  real deployment that forgets to configure
+  `EXPO_PUBLIC_SUPABASE_URL`/`_ANON_KEY` will hit this.
+- Multi-device continuity confirmed architecturally (all core progression
+  is Supabase-backed with zero local-storage fallback for authenticated
+  users) but not live-tested — needs a reachable project. Exact steps for
+  real two-device verification are in the Phase 4A report §5.
+- Documented (not deployed) the Vercel hosting path: build command, output
+  directory, required build-time env vars, and SPA-fallback config.
+- Native regression re-confirmed clean: `expo export --platform ios` and
+  `--platform android` both succeed, `app.config.ts`'s `ios`/`android`
+  sections are untouched (diff-verified).
+- Re-verified clean: `npm install`, `npx tsc --noEmit` (0 errors), `npx
+  jest` (33/33).
+- **Live Supabase journey, real second-device test: Not Testable** — this
+  session's container still has no `.env` and no network reachability to
+  `*.supabase.co` (same root cause as Phase 3/3B).
+- New minor findings logged: the three auth screens render unthemed
+  (white background) while the rest of the app is dark-themed; forms lack
+  `KeyboardAvoidingView`.
+
 ## Current decision
 Architecture, planning, Phase 0 build stabilization, Phase 1 core-journey
 wiring, Phase 2 Supabase progression integration, Phase 3 SQL-layer/RLS
-verification, and Phase 3B live-Supabase verification are all complete. The
-schema, triggers, RLS policies, and app-level upsert logic have been proven
-correct both at the SQL layer (Phase 3) and now live against a real Supabase
-project's GoTrue/PostgREST/client-SDK stack (Phase 3B) — real accounts,
-real auth flows, real database writes, and real two-user RLS isolation all
-confirmed with evidence. The one code-level gap Phase 3 found (missing
-password-reset UI) is closed and its live delivery path confirmed (rate-
-limited on this pass, not defective). Production implementation (real
-AI/speech/billing integration, remote push, offline sync transport, native
-on-device verification) and everything after it — testing, deployment,
-store submission, and launch — remain incomplete.
+verification, Phase 3B live-Supabase verification, and Phase 4A cross-device
+web/PWA hardening are all complete. The schema, triggers, RLS policies, and
+app-level upsert logic have been proven correct at the SQL layer (Phase 3)
+and live (Phase 3B); the web build is now responsive across phone/tablet/
+laptop/desktop, has real (if not-yet-enabled-by-default) PWA installability,
+and native export remains unaffected. One serious, previously-masked defect
+(blank crash with no Supabase env vars) was surfaced and documented as a
+priority fix. Production implementation (real AI/speech/billing
+integration, remote push, offline sync transport, native on-device
+verification) and everything after it — testing, deployment, store
+submission, and launch — remain incomplete.
 
 ## Next phase
-The live-backend verification milestone has passed — proceed to the
-unresolved production epics identified in
-`docs/IMPLEMENTATION_GAP_REGISTER.md` and
-`docs/RECOMMENDED_BUILD_STRATEGY.md`. Two follow-ups worth picking up
-opportunistically, found during Phase 3B but out of its scope to fix:
-Android/iOS platform launch remains unverified (no Android SDK/emulator on
-this machine, no macOS for iOS) — worth setting up before native work
-begins; and password-reset live email delivery should be re-confirmed once
-Supabase's email rate limit has cleared, or with custom SMTP configured on
-the project if higher volume is needed during development.
+Two things worth prioritizing before Phase 4B: (1) fix the blank-crash-on-
+misconfiguration issue found in Phase 4A (`docs/IMPLEMENTATION_GAP_REGISTER.md`
+§L) — a real error boundary/configuration screen, not a code-comment fix;
+(2) get this project's live-Supabase verification (Phase 3B) and this
+phase's live/native items re-confirmed from an environment with real
+network access and real credentials, since this container remains
+permanently blocked from `*.supabase.co`. Two follow-ups from Phase 3B
+still open: Android/iOS platform launch remains unverified (no Android
+SDK/emulator, no macOS for iOS); password-reset live email delivery should
+be re-confirmed once Supabase's email rate limit has cleared. Then proceed
+to the unresolved production epics in `docs/IMPLEMENTATION_GAP_REGISTER.md`
+and `docs/RECOMMENDED_BUILD_STRATEGY.md`. Do not begin AI, speech, billing,
+or design work — and do not begin Phase 4B — until explicitly instructed.

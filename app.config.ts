@@ -25,6 +25,26 @@ export default {
       versionCode: 1,
       permissions: ["RECORD_AUDIO", "POST_NOTIFICATIONS"],
     },
+    web: {
+      name: "YACASI",
+      shortName: "YACASI",
+      description:
+        "Learn by speaking. Real conversations, real progress, in Spanish.",
+      lang: "en",
+      favicon: "./assets/images/favicon.png",
+      themeColor: "#0B1020",
+      backgroundColor: "#0B1020",
+      display: "standalone",
+      orientation: "portrait",
+      // NOTE: "static" output enables full PWA manifest-linking (tested and
+      // working — see docs/PHASE4A_CROSS_DEVICE_WEB_PWA_REPORT.md §3) but
+      // requires EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY to
+      // be present wherever `expo export --platform web` runs, since it
+      // prerenders every route in Node. Left unset here so this command
+      // keeps succeeding in any environment without real credentials
+      // configured; flip to "static" once every build environment that
+      // exports web is guaranteed to have them.
+    },
     plugins: [
       "expo-router",
       "expo-localization",
