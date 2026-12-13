@@ -43,8 +43,8 @@ const adapter = fs.readFileSync(
   "utf8"
 );
 
-if (!packageJson.dependencies["expo-av"]) {
-  errors.push("expo-av dependency missing");
+if (!packageJson.dependencies["expo-audio"]) {
+  errors.push("expo-audio dependency missing");
 }
 if (!orchestrator.includes("startRecording")) {
   errors.push("Recording start is not connected");
