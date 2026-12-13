@@ -11,6 +11,20 @@
     "production": {
       "channel": "production",
       "autoIncrement": true
+    },
+    "mic-playtest": {
+      "distribution": "internal",
+      "channel": "mic-playtest",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_YACASI_OFFLINE_PREVIEW": "1"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": true
+      }
     }
   },
   "submit": {

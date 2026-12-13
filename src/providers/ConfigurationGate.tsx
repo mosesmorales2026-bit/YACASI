@@ -1,5 +1,6 @@
 import React, { PropsWithChildren } from "react";
 import { SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { NeighborhoodPreview } from "../features/neighborhood/NeighborhoodPreview";
 import { isSupabaseConfigured } from "../config/env";
 import { theme } from "../theme/theme";
 
@@ -11,6 +12,7 @@ import { theme } from "../theme/theme";
  */
 export function ConfigurationGate({ children }: PropsWithChildren) {
   if (isSupabaseConfigured) return <>{children}</>;
+  if (process.env.EXPO_PUBLIC_YACASI_OFFLINE_PREVIEW === "1") return <NeighborhoodPreview />;
   return <ConfigurationErrorScreen />;
 }
 
