@@ -8,7 +8,7 @@ export default {
     name: "YACASI",
     slug: "yacasi",
     scheme: "yacasi",
-    version: "1.0.0",
+    version: "1.0.1",
     orientation: "portrait",
     userInterfaceStyle: "automatic",
     ios: {
@@ -29,7 +29,7 @@ export default {
       name: "YACASI",
       shortName: "YACASI",
       description:
-        "Learn by speaking. Real conversations, real progress, in Spanish.",
+        "Learn by speaking. Practice Spanish or English in real-life conversations.",
       lang: "en",
       favicon: "./assets/images/favicon.png",
       themeColor: "#0B1020",
@@ -49,6 +49,10 @@ export default {
       "expo-router",
       "expo-localization",
       "expo-notifications",
+      ["expo-speech-recognition", {
+        microphonePermission: "Allow YACASI to hear the phrases you say in language practice.",
+        speechRecognitionPermission: "Allow YACASI to turn your practice phrases into text.",
+      }],
     ],
     extra: {
       environment,

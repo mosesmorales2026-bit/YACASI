@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useDashboard } from "../../src/hooks/useDashboard";
+import { useAuth } from "../../src/providers/AuthProvider";
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
@@ -21,6 +22,8 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 
 export default function DashboardScreen() {
   const { data, isLoading, error, refresh } = useDashboard();
+  const { learner } = useAuth();
+  const play = learner?.nativeLanguage === "es" ? "Explorar el mundo" : "Explore the world";
 
   useFocusEffect(
     useCallback(() => {
@@ -54,6 +57,10 @@ export default function DashboardScreen() {
           <Text style={{ fontSize: 14 }}>Welcome back,</Text>
           <Text style={{ fontSize: 32, fontWeight: "700" }}>{data.displayName}</Text>
         </View>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/world")}
+          style={{ backgroundColor: "#F4C38B", borderRadius: 12, padding: 15, alignItems: "center" }}>
+          <Text style={{ color: "#262F28", fontWeight: "800" }}>{play}</Text>
+        </Pressable>
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
           <StatCard label="Total XP" value={data.totalXp} />

@@ -51,7 +51,7 @@ export default function WelcomeScreen() {
           <Text style={styles.heroTitle}>Learn by speaking.</Text>
           <Text style={styles.heroCopy}>
             Step into real conversations, build confidence, and grow your
-            Spanish world one mission at a time.
+            world in Spanish or English, one mission at a time.
           </Text>
         </View>
 

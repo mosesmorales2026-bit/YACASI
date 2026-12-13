@@ -16,6 +16,8 @@ import {
   buildAdaptiveHomeModel,
 } from "../src/services/home/adaptiveHome";
 import { loadLearnerProfile } from "../src/services/learner/storage";
+import { useAuth } from "../src/providers/AuthProvider";
+import { resolveWorldDirection } from "../src/features/neighborhood/learning";
 import { useMissionProgress } from "../src/hooks/useMissionProgress";
 import { theme } from "../src/theme/theme";
 import { buildWorldProgress } from "../src/services/progress/unitProgress";
@@ -29,7 +31,8 @@ export default function HomeScreen() {
     personality?: string;
   }>();
 
-  const learning = params.learning ?? "es";
+  const { learner } = useAuth();
+  const { learning } = resolveWorldDirection(params.native, params.learning, learner ? {native:learner.nativeLanguage, learning:learner.learningLanguage} : undefined);
   const language = languageConfigs[learning];
   const guide = getCharacterForLearningLanguage(learning);
 

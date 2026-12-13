@@ -8,7 +8,8 @@ import {
   Text,
   View,
 } from "react-native";
-import { learningGoals } from "../src/data/goals";
+import { goalCopy } from "../src/features/neighborhood/goalCopy";
+import { worldDirection } from "../src/features/neighborhood/worldModel";
 import { theme } from "../src/theme/theme";
 
 export default function LearningGoalScreen() {
@@ -16,6 +17,8 @@ export default function LearningGoalScreen() {
     native?: string;
     learning?: string;
   }>();
+  const direction = worldDirection(native, learning);
+  const copy = goalCopy(direction);
   const [selectedGoal, setSelectedGoal] = useState<string | null>(null);
 
   function continueFlow() {
@@ -24,8 +27,7 @@ export default function LearningGoalScreen() {
     router.push({
       pathname: "/ability",
       params: {
-        native: native ?? "en",
-        learning: learning ?? "es",
+        ...direction,
         goal: selectedGoal,
       },
     });
@@ -36,7 +38,7 @@ export default function LearningGoalScreen() {
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Go back"
+          accessibilityLabel={copy.back}
           onPress={() => router.back()}
           style={styles.backButton}
         >
@@ -52,15 +54,14 @@ export default function LearningGoalScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.eyebrow}>YOUR JOURNEY</Text>
-        <Text style={styles.title}>Why do you want to learn Spanish?</Text>
+        <Text style={styles.eyebrow}>{copy.eyebrow}</Text>
+        <Text style={styles.title}>{copy.heading}</Text>
         <Text style={styles.subtitle}>
-          YACASI will use this to shape your missions, vocabulary, and
-          real-world practice.
+          {copy.body}
         </Text>
 
         <View style={styles.goalList}>
-          {learningGoals.map((goal) => {
+          {copy.choices.map((goal) => {
             const active = selectedGoal === goal.id;
 
             return (
@@ -101,7 +102,7 @@ export default function LearningGoalScreen() {
       <View style={styles.footer}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Continue"
+          accessibilityLabel={copy.next}
           disabled={!selectedGoal}
           onPress={continueFlow}
           style={({ pressed }) => [
@@ -116,7 +117,7 @@ export default function LearningGoalScreen() {
               !selectedGoal && styles.primaryButtonTextDisabled,
             ]}
           >
-            Continue
+            {copy.next}
           </Text>
         </Pressable>
       </View>
