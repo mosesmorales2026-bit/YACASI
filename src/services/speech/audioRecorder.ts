@@ -1,60 +1,47 @@
-import { Audio } from "expo-av";
+import { AudioModule, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync } from "expo-audio";
+import type { AudioRecorder } from "expo-audio";
 
 export interface ActiveRecording {
-  recording: Audio.Recording;
+  recording: AudioRecorder;
   startedAt: number;
 }
 
 export async function requestMicrophonePermission(): Promise<boolean> {
-  const response = await Audio.requestPermissionsAsync();
-  return response.granted;
+  return (await requestRecordingPermissionsAsync()).granted;
 }
 
 export async function startRecording(): Promise<ActiveRecording> {
-  const granted = await requestMicrophonePermission();
-  if (!granted) {
+  if (!(await requestMicrophonePermission())) {
     throw new Error("Microphone permission is required.");
   }
 
-  await Audio.setAudioModeAsync({
-    allowsRecordingIOS: true,
-    playsInSilentModeIOS: true,
-    staysActiveInBackground: false,
-    shouldDuckAndroid: true,
-    playThroughEarpieceAndroid: false,
-  });
-
-  const recording = new Audio.Recording();
-  await recording.prepareToRecordAsync(
-    Audio.RecordingOptionsPresets.HIGH_QUALITY
-  );
-  await recording.startAsync();
-
-  return {
-    recording,
-    startedAt: Date.now(),
-  };
+  const recording = new AudioModule.AudioRecorder(RecordingPresets.HIGH_QUALITY);
+  try {
+    await setAudioModeAsync({
+      allowsRecording: true,
+      playsInSilentMode: true,
+      shouldPlayInBackground: false,
+      shouldRouteThroughEarpiece: false,
+      interruptionMode: "duckOthers",
+    });
+    await recording.prepareToRecordAsync();
+    recording.record();
+    return { recording, startedAt: Date.now() };
+  } catch (error) {
+    recording.release();
+    await setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
+    throw error;
+  }
 }
 
-export async function stopRecording(
-  active: ActiveRecording
-): Promise<{
-  uri: string;
-  durationMs: number;
-}> {
-  await active.recording.stopAndUnloadAsync();
-  const uri = active.recording.getURI();
-
-  if (!uri) {
-    throw new Error("The recording could not be saved.");
+export async function stopRecording(active: ActiveRecording): Promise<{ uri: string; durationMs: number }> {
+  try {
+    await active.recording.stop();
+    const uri = active.recording.uri;
+    if (!uri) throw new Error("The recording could not be saved.");
+    return { uri, durationMs: Date.now() - active.startedAt };
+  } finally {
+    active.recording.release();
+    await setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
   }
-
-  await Audio.setAudioModeAsync({
-    allowsRecordingIOS: false,
-  });
-
-  return {
-    uri,
-    durationMs: Date.now() - active.startedAt,
-  };
 }
