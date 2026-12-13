@@ -7,6 +7,7 @@ export default {
   expo: {
     name: "YACASI",
     slug: "yacasi",
+    owner: "mosesmorales",
     scheme: "yacasi",
     version: "1.0.1",
     orientation: "portrait",
@@ -55,6 +56,7 @@ export default {
       }],
     ],
     extra: {
+      eas: { projectId: "a95138fb-b7a5-498c-9e9e-6b280da2cb6d" },
       environment,
       supabaseUrl:
         process.env.EXPO_PUBLIC_SUPABASE_URL,
