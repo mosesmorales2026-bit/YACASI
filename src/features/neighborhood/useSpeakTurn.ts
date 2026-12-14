@@ -4,10 +4,11 @@ import * as Speech from "expo-speech";
 import { ExpoSpeechRecognitionModule as recognizer } from "expo-speech-recognition";
 import { languageConfigs } from "../../data/languageConfig";
 import { spokenReply } from "./learning";
+import { resolveVoiceRoute, shouldStopVoiceOnAppState } from "./voiceRouting";
 import type { Locale, StoryDestination } from "./worldModel";
 
-type Status = "idle" | "starting" | "listening" | "permission" | "unavailable" | "missed";
-type Attempt = { close: (abort: boolean) => void };
+type Status = "idle" | "starting" | "listening" | "permission" | "unavailable" | "localeUnavailable" | "missed";
+type Attempt = { close: (abort: boolean) => void; awaitingPermission: boolean };
 type Turn = {destination:StoryDestination;step:number;target:Locale};
 
 export function useSpeakTurn() {
@@ -20,7 +21,7 @@ export function useSpeakTurn() {
   },[]);
   useEffect(() => {
     const subscription=AppState.addEventListener("change", state=>{
-      if(state!=="active")stop();
+      if(shouldStopVoiceOnAppState(state,take.current?.awaitingPermission ?? false))stop();
     });
     return () => { subscription.remove(); take.current?.close(true); };
   },[stop]);
@@ -28,12 +29,11 @@ export function useSpeakTurn() {
   async function listen(turn:Turn, commit:(index:number)=>void) {
     if(take.current)return;
     setHeard("");
-    if(!recognizer.isRecognitionAvailable()){setStatus("unavailable");return;}
     setStatus("starting");
     const subs:{remove:()=>void}[]=[];
     let started=false;
     let timer:ReturnType<typeof setTimeout>|undefined;
-    const attempt:Attempt={close(abort) {
+    const attempt:Attempt={awaitingPermission:false,close(abort) {
       if(take.current!==attempt)return;
       take.current=null;
       clearTimeout(timer);
@@ -48,10 +48,17 @@ export function useSpeakTurn() {
     try{
       await Speech.stop();
       if(take.current!==attempt)return;
-      // No app recording. Native uses on-device recognition when supported.
-      const local=Platform.OS!=="web" && recognizer.supportsOnDeviceRecognition();
+      if(Platform.OS==="web"&&!recognizer.isRecognitionAvailable()){fail("unavailable");return;}
+      // The iOS probe uses the device's default locale, not the requested locale.
+      // Android can actually tell us which target models are installed offline.
+      const route=await resolveVoiceRoute(languageConfigs[turn.target].defaultVoiceLocale,
+        Platform.OS==="android"&&recognizer.supportsOnDeviceRecognition(),
+        async()=>(await recognizer.getSupportedLocales({})).installedLocales);
+      if(take.current!==attempt)return;
       if(Platform.OS!=="web"){
-        const permission=local ? await recognizer.requestMicrophonePermissionsAsync() : await recognizer.requestPermissionsAsync();
+        attempt.awaitingPermission=true;
+        const permission=route.onDevice ? await recognizer.requestMicrophonePermissionsAsync() : await recognizer.requestPermissionsAsync();
+        attempt.awaitingPermission=false;
         if(take.current!==attempt)return;
         if(!permission.granted){fail("permission");return;}
       }
@@ -68,12 +75,13 @@ export function useSpeakTurn() {
       subs.push(recognizer.addListener("end",()=>fail("missed")));
       subs.push(recognizer.addListener("error",event=>fail(
         event.error==="not-allowed"||event.error==="service-not-allowed" ? "permission" :
-        event.error==="no-speech"||event.error==="speech-timeout" ? "missed" : "unavailable"
+        event.error==="no-speech"||event.error==="speech-timeout" ? "missed" :
+        event.error==="language-not-supported" ? "localeUnavailable" : "unavailable"
       )));
       timer=setTimeout(()=>fail("missed"),16000);
       started=true;
-      recognizer.start({lang:languageConfigs[turn.target].defaultVoiceLocale,
-        continuous:false,interimResults:false,maxAlternatives:1,requiresOnDeviceRecognition:local});
+      recognizer.start({lang:route.language,
+        continuous:false,interimResults:false,maxAlternatives:1,requiresOnDeviceRecognition:route.onDevice});
     }catch{fail("unavailable");}
   }
   return {status,heard,busy:status==="starting"||status==="listening",listen,stop};

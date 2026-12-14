@@ -1,6 +1,6 @@
 import * as Speech from "expo-speech";
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Animated, ImageBackground, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Animated, AppState, ImageBackground, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { languageConfigs } from "../../data/languageConfig";
 import type { LearningDirection } from "../../data/languageConfig";
 import { destinations, district, encounters, isDestination, places } from "./worldModel";
@@ -46,9 +46,10 @@ const words = {
     world:"YACASI / WORLD 01", preview:"PRIVATE PREVIEW", language:"Practice: Spanish · Help: English", flip:"Switch to English practice",
     recall:"Your reply in Spanish", send:"Say it", model:"One way to say it", incorrect:"Try a different Spanish phrase. Listen again or use a hint.", coaching:"Use Spanish to order, pay, and find your way. English is there when you need help.",
     voice:"Speak to the character", modelAudio:"Hear an example reply", typing:"Type instead",
-    stopMic:"Stop listening", micInfo:"Your device or browser handles speech recognition. Yacasi doesn’t record or store your audio.",
+    stopMic:"Stop listening", micInfo:"Your device or browser may use its online speech service. Yacasi doesn’t store your audio.",
     listening:"Listening…", starting:"Starting microphone…", permission:"Microphone permission was blocked. Allow it or type instead.",
-    unavailable:"Speech recognition isn’t available here. You can type instead.", missed:"Try saying it again, hear the example, or type instead.", heard:"I heard",
+    unavailable:"Speech recognition isn’t available here. You can type instead.",
+    localeUnavailable:"Speech recognition for Spanish isn’t available on this device. Listen to the example or type in Spanish.", missed:"Try saying it again, hear the example, or type instead.", heard:"I heard",
     back:"Back", here:"You are here", walk:"Walk to", ride:"Ride back to", close:"Leave", talk:"Talk to", step:"Conversation",
     nearby:"Nearby streets", tune:"Listen", hint:"Get a hint", hide:"Hide hint", retry:"Try another reply",
     next:"Continue the conversation", finish:"Finish the conversation", passport:"Neighborhood passport",
@@ -73,9 +74,10 @@ const words = {
     world:"YACASI / MUNDO 01", preview:"VISTA PREVIA PRIVADA", language:"Práctica: inglés · Ayuda: español", flip:"Cambiar a práctica de español",
     recall:"Tu respuesta en inglés", send:"Decirlo", model:"Una forma de decirlo", incorrect:"Prueba otra frase en inglés. Escucha de nuevo o usa una pista.", coaching:"Usa el inglés para pedir, pagar y encontrar el camino. El español está para ayudarte.",
     voice:"Hablar con el personaje", modelAudio:"Escuchar una respuesta de ejemplo", typing:"Escribir en vez de hablar",
-    stopMic:"Dejar de escuchar", micInfo:"Tu dispositivo o navegador reconoce las palabras. Yacasi no graba ni guarda tu audio.",
+    stopMic:"Dejar de escuchar", micInfo:"Tu dispositivo o navegador puede usar su servicio de voz en línea. Yacasi no guarda tu audio.",
     listening:"Escuchando…", starting:"Activando el micrófono…", permission:"El micrófono está bloqueado. Dale permiso o escribe tu respuesta.",
-    unavailable:"El reconocimiento de voz no está disponible aquí. Puedes escribir tu respuesta.", missed:"Inténtalo de nuevo, escucha el ejemplo o escribe.", heard:"Escuché",
+    unavailable:"El reconocimiento de voz no está disponible aquí. Puedes escribir tu respuesta.",
+    localeUnavailable:"Este dispositivo no puede reconocer el inglés. Escucha el ejemplo o escribe en inglés.", missed:"Inténtalo de nuevo, escucha el ejemplo o escribe.", heard:"Escuché",
     back:"Atrás", here:"Estás aquí", walk:"Caminar a", ride:"Volver en guagua a", close:"Salir", talk:"Hablar con", step:"Conversación",
     nearby:"Calles cercanas", tune:"Escuchar", hint:"Ver una pista", hide:"Ocultar pista", retry:"Probar otra respuesta",
     next:"Seguir conversando", finish:"Terminar la conversación", passport:"Pasaporte del barrio",
@@ -108,6 +110,7 @@ export function Neighborhood({direction,scope,preview,onBack,onDirection,onLegac
   const [showHint,setShowHint]=useState(false);
   const [audioError,setAudioError]=useState(false);
   const mic=useSpeakTurn();
+  const playback=useRef(0);
   const [showTyping,setShowTyping]=useState(false);
   const [reply,setReply]=useState("");
   const reaction=useRef(new Animated.Value(0)).current;
@@ -136,7 +139,11 @@ export function Neighborhood({direction,scope,preview,onBack,onDirection,onLegac
   const walkLabel=(id:WorldPlace)=>id==="transit"&&city ? `${ui.ride} ${location(id)}` :
       id==="lantern" && place==="transit" ? `${ui.shortcut}: ${location(id)}` : `${ui.walk} ${location(id)}`;
   const steps:[[boolean,string],[boolean,string],[boolean,string]]=[[trip.cafe,ui.coffee],[trip.market,ui.apples],[trip.arrived,ui.bus]];
-  useEffect(()=>()=>{void Speech.stop().catch(()=>undefined);},[]);
+  useEffect(()=>{
+    const cancel=()=>{playback.current++;void Speech.stop().catch(()=>undefined);};
+    const sub=AppState.addEventListener("change",state=>{if(state==="background")cancel();});
+    return ()=>{sub.remove();cancel();};
+  },[]);
   useEffect(()=>{
     let active=true;
     void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(active)setReduceMotion(value);},()=>undefined);
@@ -172,13 +179,15 @@ export function Neighborhood({direction,scope,preview,onBack,onDirection,onLegac
   },[reaction,mic.busy,session?.feedback?.advance,reduceMotion]);
   function speak(text:string){
     mic.stop();setAudioError(false);
-    try{
-      void Speech.stop().then(()=>Speech.speak(text,{
-        language:languageConfigs[target].defaultVoiceLocale,rate:.88,onError:()=>setAudioError(true),
-      })).catch(()=>setAudioError(true));
-    }catch{setAudioError(true);}
+    const request=++playback.current;
+    const onError=()=>{if(playback.current===request)setAudioError(true);};
+    void Speech.stop().then(()=>{
+      if(playback.current!==request)return;
+      Speech.speak(text,{language:languageConfigs[target].defaultVoiceLocale,rate:.88,onError});
+    }).catch(onError);
   }
   function clearScene(){
+    playback.current++;
     mic.stop();setShowTyping(false);setShowHint(false);setAudioError(false);setReply("");setIncorrect(false);void Speech.stop().catch(()=>undefined);
   }
   function sendReply(){
@@ -190,6 +199,7 @@ export function Neighborhood({direction,scope,preview,onBack,onDirection,onLegac
   }
   function startVoice(){
     if(!session||!practice)return;
+    playback.current++;
     setIncorrect(false);setShowHint(false);
     void mic.listen({destination:session.destination,step:session.step,target},index=>{
       dispatch({type:"reply",index});
